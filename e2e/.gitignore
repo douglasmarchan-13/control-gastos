@@ -1,0 +1,15 @@
+node_modules/
+# Pruebas generadas por bddgen a partir de los .feature
+.features-gen/
+# Resultados y reportes de Playwright
+test-results/
+playwright-report/
+# Allure: resultados crudos, reporte generado e historial local
+allure-results/
+allure-report/
+allure-history.jsonl
+blob-report/
+playwright/.cache/
+# Configuración de cada ambiente: nunca subirla (solo .env.example)
+Ambientes/.env*
+!Ambientes/.env.example

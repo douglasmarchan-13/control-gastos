@@ -1,0 +1,33 @@
+{
+  "name": "control-gastos-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Pruebas end-to-end de Mis Gastos con Playwright + BDD (Gherkin en español) y Page Object Model",
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:headed": "bddgen && playwright test --headed --project=escritorio",
+    "test:ui": "bddgen && playwright test --project=escritorio --project=celular",
+    "test:api": "bddgen && playwright test --project=api",
+    "test:rapido": "bddgen && playwright test --project=api --project=escritorio",
+    "test:smoke": "bddgen && playwright test --grep @smoke",
+    "test:qa": "cross-env AMBIENTE=qa npm test",
+    "test:produccion": "cross-env AMBIENTE=produccion npm test",
+    "test:allure": "node \"Funciones Personalizadas/ejecutar-con-allure.mjs\"",
+    "test:modo-ui": "bddgen && playwright test --ui",
+    "allure:generar": "allure generate",
+    "allure:abrir": "allure open",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "allure": "^3.34.1",
+    "allure-js-commons": "^3.16.0",
+    "allure-playwright": "^3.16.0",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "playwright-bdd": "^10.0.0",
+    "typescript": "^6.0.3"
+  }
+}

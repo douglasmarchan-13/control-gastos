@@ -1,0 +1,12 @@
+node_modules/
+dist/
+# API compilada para las pruebas E2E (e2e/scripts/api-de-pruebas.mjs)
+dist-e2e/
+build/
+coverage/
+.env
+.env.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
