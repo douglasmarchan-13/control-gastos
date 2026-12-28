@@ -1,5 +1,5 @@
 import { plainToInstance, Type } from 'class-transformer';
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
 
 export enum NodeEnv {
   Development = 'development',
@@ -40,12 +40,30 @@ class EnvironmentVariables {
   @IsNotEmpty()
   DB_NAME: string;
 
+  // Conexión cifrada a la BD (Supabase). DB_SSL_CA: ruta al certificado, para verificar el servidor.
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  DB_SSL?: string;
+
+  @IsOptional()
+  @IsString()
+  DB_SSL_CA?: string;
+
   @IsString()
   @IsNotEmpty()
   JWT_SECRET: string;
 
   @IsString()
   JWT_EXPIRES_IN: string = '7d';
+
+  // Cuenta del super administrador: se crea al arrancar si todavía no existe ninguna.
+  @IsOptional()
+  @IsString()
+  SUPER_ADMIN_EMAIL?: string;
+
+  @IsOptional()
+  @IsString()
+  SUPER_ADMIN_PASSWORD?: string;
 
   // Peticiones por minuto y por IP (general y de /auth). Opcionales: por defecto 120 y 10.
   @IsOptional()

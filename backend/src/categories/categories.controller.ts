@@ -11,39 +11,44 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
+import { CurrentMember, Member } from '../common/decorators/current-user.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { UserRole } from '../users/user-role.enum';
 
 @ApiTags('Categorías')
 @ApiBearerAuth()
+@Roles(UserRole.Manager)
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
+  /** El registrador también las necesita para elegir la categoría de su gasto. */
   @Get()
-  findAll(@CurrentUser() user: AuthUser) {
-    return this.categoriesService.findAll(user.id);
+  @Roles(UserRole.Manager, UserRole.Employee)
+  findAll(@CurrentMember() user: Member) {
+    return this.categoriesService.findAll(user.companyId);
   }
 
   @Post()
-  create(@CurrentUser() user: AuthUser, @Body() dto: CreateCategoryDto) {
-    return this.categoriesService.create(user.id, dto);
+  create(@CurrentMember() user: Member, @Body() dto: CreateCategoryDto) {
+    return this.categoriesService.create(user.companyId, dto);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: AuthUser,
+    @CurrentMember() user: Member,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCategoryDto,
   ) {
-    return this.categoriesService.update(user.id, id, dto);
+    return this.categoriesService.update(user.companyId, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.categoriesService.remove(user.id, id);
+  remove(@CurrentMember() user: Member, @Param('id', ParseUUIDPipe) id: string) {
+    return this.categoriesService.remove(user.companyId, id);
   }
 }

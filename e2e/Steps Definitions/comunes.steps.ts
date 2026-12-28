@@ -1,5 +1,5 @@
 import { Given } from '../Funciones Personalizadas/fixtures';
-import type { ContextoEscenario } from '../Funciones Personalizadas/fixtures';
+import type { Api, ContextoEscenario } from '../Funciones Personalizadas/fixtures';
 import { resolverFecha } from '../Funciones Personalizadas/fechas';
 import type { Cuenta } from '../Funciones Personalizadas/cuentas';
 import { ClienteApi } from '../Funciones Personalizadas/api';
@@ -12,6 +12,19 @@ import { MovimientosApi } from '../Servicios API/MovimientosApi';
 export function miCuenta(contexto: ContextoEscenario): Cuenta {
   if (!contexto.cuenta) throw new Error('Falta el paso "Dado que tengo una cuenta nueva"');
   return contexto.cuenta;
+}
+
+export function miRegistrador(contexto: ContextoEscenario): Cuenta {
+  if (!contexto.registrador) throw new Error('Falta el paso "Y que mi empresa tiene un registrador"');
+  return contexto.registrador;
+}
+
+/** Gerente de una empresa nueva, y sus datos disponibles como {{empresa.id}} y {{cuenta.id}} */
+export async function usarCuentaNueva(api: Api, contexto: ContextoEscenario): Promise<void> {
+  contexto.cuenta = await api.cuentaNueva();
+  contexto.cliente = api.de(contexto.cuenta);
+  contexto.datos.cuenta = contexto.cuenta;
+  contexto.datos.empresa = contexto.cuenta.empresa;
 }
 
 /** Cliente con MI cuenta (aunque el escenario esté usando la de otra persona) para preparar datos */
@@ -34,15 +47,33 @@ Given('que hoy es {string}', async ({ contexto }, fecha: string) => {
 });
 
 Given('que tengo una cuenta nueva', async ({ api, contexto }) => {
-  contexto.cuenta = await api.cuentaNueva();
-  contexto.cliente = api.de(contexto.cuenta);
+  await usarCuentaNueva(api, contexto);
 });
 
 Given('que otra persona tiene su propia cuenta', async ({ api, contexto }) => {
   contexto.otraCuenta = await api.cuentaNueva('Otra Persona');
+  contexto.datos.otra = contexto.otraCuenta;
+});
+
+Given('que mi empresa tiene un registrador', async ({ api, contexto }) => {
+  contexto.registrador = await api.registradorDe(miCuenta(contexto), 'Rita Registradora');
+  contexto.datos.registrador = contexto.registrador;
 });
 
 // --- Datos preparados por API ---
+
+Given(
+  'que el registrador registró un gasto de {float} en {string} el {string} con la descripción {string}',
+  async ({ api, contexto }, monto: number, categoria: string, fecha: string, descripcion: string) => {
+    const { categorias } = preparador(contexto, api);
+    contexto.datos.gastoRegistrador = await new MovimientosApi(api.de(miRegistrador(contexto))).crearGasto({
+      amount: monto,
+      description: descripcion,
+      date: resolverFecha(fecha, contexto.hoy),
+      categoryId: await idDeCategoria(contexto, categorias, categoria),
+    });
+  },
+);
 
 Given('que conozco las categorías de mi cuenta', async ({ api, contexto }) => {
   const { categorias } = preparador(contexto, api);

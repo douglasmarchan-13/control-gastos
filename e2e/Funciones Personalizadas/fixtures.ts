@@ -1,7 +1,7 @@
 import { test as base, createBdd } from 'playwright-bdd';
 import { obtenerAmbiente, type Ambiente } from '../Ambientes/ambientes';
 import { ClienteApi, type RespuestaApi } from './api';
-import { crearCuenta, type Cuenta } from './cuentas';
+import { crearCuenta, sesionSuperAdmin, type Cuenta } from './cuentas';
 import { hoyIso } from './fechas';
 import { AccesoPage } from '../Repositorio de objetos/AccesoPage';
 import { NavegacionPage } from '../Repositorio de objetos/NavegacionPage';
@@ -10,6 +10,7 @@ import { HojaMovimiento } from '../Repositorio de objetos/HojaMovimiento';
 import { MovimientosPage } from '../Repositorio de objetos/MovimientosPage';
 import { AnalisisPage } from '../Repositorio de objetos/AnalisisPage';
 import { AjustesPage } from '../Repositorio de objetos/AjustesPage';
+import { AdministracionPage } from '../Repositorio de objetos/AdministracionPage';
 import { HojaCategoria } from '../Repositorio de objetos/HojaCategoria';
 
 // Fixtures: cada prueba recibe sus page objects y clientes del API ya construidos (sin "new" en los
@@ -20,8 +21,10 @@ export interface ContextoEscenario {
   hoy: string;
   /** Cuenta desechable del escenario (la "mía") */
   cuenta?: Cuenta;
-  /** Segunda cuenta, para comprobar que una persona no ve los datos de otra */
+  /** Cuenta de otra empresa, para comprobar que una persona no ve los datos de otra */
   otraCuenta?: Cuenta;
+  /** Registrador de MI empresa: solo registra gastos */
+  registrador?: Cuenta;
   /** Datos preparados por los pasos "Dado"; las rutas y cuerpos del API los usan como {{nombre}} */
   datos: Record<string, any>;
   /** Cliente del API con la sesión activa del escenario */
@@ -34,7 +37,11 @@ export interface ContextoEscenario {
 export interface Api {
   anonimo: ClienteApi;
   de(cuenta: Cuenta): ClienteApi;
+  /** Gerente de una empresa nueva */
   cuentaNueva(nombre?: string): Promise<Cuenta>;
+  /** Registrador de la empresa de esa cuenta */
+  registradorDe(cuenta: Cuenta, nombre: string): Promise<Cuenta>;
+  superAdmin(): Promise<ClienteApi>;
 }
 
 interface Fixtures {
@@ -49,6 +56,7 @@ interface Fixtures {
   analisisPage: AnalisisPage;
   ajustesPage: AjustesPage;
   hojaCategoria: HojaCategoria;
+  administracionPage: AdministracionPage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -59,6 +67,8 @@ export const test = base.extend<Fixtures>({
       anonimo: new ClienteApi(request, ambiente),
       de: (cuenta) => new ClienteApi(request, ambiente, cuenta.token),
       cuentaNueva: (nombre) => crearCuenta(request, ambiente, nombre),
+      registradorDe: ({ empresa }, nombre) => crearCuenta(request, ambiente, nombre, { empresa, rol: 'employee' }),
+      superAdmin: async () => new ClienteApi(request, ambiente, await sesionSuperAdmin(request, ambiente)),
     });
   },
   accesoPage: async ({ page }, use) => use(new AccesoPage(page)),
@@ -68,6 +78,7 @@ export const test = base.extend<Fixtures>({
   movimientosPage: async ({ page }, use) => use(new MovimientosPage(page)),
   analisisPage: async ({ page }, use) => use(new AnalisisPage(page)),
   ajustesPage: async ({ page }, use) => use(new AjustesPage(page)),
+  administracionPage: async ({ page }, use) => use(new AdministracionPage(page)),
   hojaCategoria: async ({ page }, use) => use(new HojaCategoria(page)),
 });
 

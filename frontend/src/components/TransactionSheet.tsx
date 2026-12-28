@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Sheet } from './Sheet';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { SheetTarget } from '../context/TransactionSheetContext';
 import {
@@ -20,6 +21,7 @@ interface Props {
 
 export function TransactionSheet({ target, onClose }: Props) {
   const toast = useToast();
+  const isManager = useAuth().user?.role === 'manager';
   const editing = target.item;
   const [type, setType] = useState(target.type);
   const isExpense = type === 'expense';
@@ -115,7 +117,7 @@ export function TransactionSheet({ target, onClose }: Props) {
       }
     >
       <form id="tx-form" className="form" onSubmit={handleSubmit} noValidate>
-        {!editing && (
+        {!editing && isManager && (
           <div className="segmented" role="tablist" aria-label="Tipo de movimiento">
             {(['expense', 'income'] as const).map((t) => (
               <button

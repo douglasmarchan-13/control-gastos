@@ -81,7 +81,13 @@ export default defineConfig({
           timeout: 180_000,
           stdout: 'ignore',
           stderr: 'pipe',
-          env: { E2E_API_PORT: puertoApi, E2E_WEB_ORIGIN: new URL(ambiente.baseUrl).origin },
+          env: {
+            E2E_API_PORT: puertoApi,
+            E2E_WEB_ORIGIN: new URL(ambiente.baseUrl).origin,
+            // Le ganan a los de backend/.env: la API los usa para crear el super administrador de pruebas
+            SUPER_ADMIN_EMAIL: ambiente.superAdmin.email,
+            SUPER_ADMIN_PASSWORD: ambiente.superAdmin.password,
+          },
         },
         {
           // --bypass-lock: Vite no deja abrir un segundo servidor del proyecto si ya corre `npm run dev` (:5180)

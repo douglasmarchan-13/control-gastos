@@ -192,6 +192,10 @@ a {
     border-radius: 20px 20px 0 0;
   }
 }
+/* Registrador: Mis gastos, + y Ajustes */
+.nav--compact {
+  grid-template-columns: repeat(3, 1fr);
+}
 .nav__item {
   display: flex;
   flex-direction: column;
@@ -366,6 +370,8 @@ a {
   transform: scale(0.97);
 }
 .btn--sm {
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 36px;
   padding: 0 12px;
   font-size: 0.875rem;
@@ -1244,6 +1250,15 @@ textarea.input {
   padding: 8px;
   min-height: 56px;
   text-align: left;
+}
+.settings-list__item--link {
+  color: inherit;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
 }
 .settings-list__text {
   flex: 1;

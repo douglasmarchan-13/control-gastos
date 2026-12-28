@@ -6,28 +6,13 @@ import { Loader } from '../components/States';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCategories } from '../hooks/queries';
-import type { Category } from '../types';
-
-const CURRENCIES = [
-  ['USD', 'Dólar estadounidense'],
-  ['EUR', 'Euro'],
-  ['MXN', 'Peso mexicano'],
-  ['COP', 'Peso colombiano'],
-  ['ARS', 'Peso argentino'],
-  ['CLP', 'Peso chileno'],
-  ['PEN', 'Sol peruano'],
-  ['VES', 'Bolívar venezolano'],
-  ['DOP', 'Peso dominicano'],
-  ['GTQ', 'Quetzal'],
-  ['CRC', 'Colón costarricense'],
-  ['PAB', 'Balboa'],
-];
+import { CURRENCIES } from '../lib/currencies';
+import { ROLE_LABELS, type Category } from '../types';
 
 export function SettingsPage() {
   const { user, setUser, logout } = useAuth();
+  const isManager = user?.role === 'manager';
   const toast = useToast();
-  const categories = useCategories();
-  const [editing, setEditing] = useState<Category | 'new' | null>(null);
 
   async function changeCurrency(currency: string) {
     try {
@@ -52,20 +37,41 @@ export function SettingsPage() {
           <div>
             <strong>{user?.name}</strong>
             <p className="muted">{user?.email}</p>
+            <p className="muted">
+              {user?.company?.name} · {user && ROLE_LABELS[user.role]}
+            </p>
           </div>
         </div>
-        <label className="field">
-          <span className="field__label">Moneda</span>
-          <select className="input" value={user?.currency} onChange={(e) => changeCurrency(e.target.value)}>
-            {CURRENCIES.map(([code, label]) => (
-              <option key={code} value={code}>
-                {code} — {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {isManager && (
+          <label className="field">
+            <span className="field__label">Moneda</span>
+            <select className="input" value={user.currency ?? 'USD'} onChange={(e) => changeCurrency(e.target.value)}>
+              {CURRENCIES.map(([code, label]) => (
+                <option key={code} value={code}>
+                  {code} — {label}
+                </option>
+              ))}
+            </select>
+            <small className="muted">Se aplica a toda la empresa</small>
+          </label>
+        )}
       </section>
 
+      {isManager && <CategoriesSection />}
+
+      <button className="btn btn--ghost btn--block btn--logout" onClick={logout}>
+        <LogOut size={18} /> Cerrar sesión
+      </button>
+    </>
+  );
+}
+
+function CategoriesSection() {
+  const categories = useCategories();
+  const [editing, setEditing] = useState<Category | 'new' | null>(null);
+
+  return (
+    <>
       <section className="section">
         <div className="section__header">
           <h2>Categorías</h2>
@@ -94,10 +100,6 @@ export function SettingsPage() {
           </ul>
         )}
       </section>
-
-      <button className="btn btn--ghost btn--block btn--logout" onClick={logout}>
-        <LogOut size={18} /> Cerrar sesión
-      </button>
 
       {editing && <CategorySheet category={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>

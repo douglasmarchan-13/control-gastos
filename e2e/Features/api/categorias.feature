@@ -1,8 +1,8 @@
 # language: es
 @api @categorias
 Característica: Categorías
-  Regla (backend/src/categories): cada cuenta nace con 13 categorías (esenciales y no esenciales) y
-  la lista sale ordenada por nombre. El nombre no se repite en una misma cuenta aunque cambien las
+  Regla (backend/src/categories): cada empresa nace con 13 categorías (esenciales y no esenciales) y
+  la lista sale ordenada por nombre. El nombre no se repite en una misma empresa aunque cambien las
   mayúsculas. Una categoría con gastos registrados no se puede eliminar.
 
   Antecedentes:

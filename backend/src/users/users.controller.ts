@@ -12,11 +12,12 @@ export class UsersController {
 
   @Get()
   me(@CurrentUser() user: AuthUser) {
-    return this.usersService.findById(user.id);
+    return this.usersService.getProfile(user.id);
   }
 
+  /** El nombre es de la persona; la moneda es de la empresa y solo la cambia el gerente. */
   @Patch()
   update(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
-    return this.usersService.update(user.id, dto);
+    return this.usersService.updateProfile(user.id, dto);
   }
 }

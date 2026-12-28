@@ -21,7 +21,7 @@ export class ReportsService {
     @InjectRepository(Income) private readonly incomes: Repository<Income>,
   ) {}
 
-  async getFortnightReport(userId: string, date?: string, today?: string) {
+  async getFortnightReport(companyId: string, date?: string, today?: string) {
     const currentDay = today ?? localToday();
     const fortnight = getFortnight(date ?? currentDay);
     const previous = getPreviousFortnight(fortnight);
@@ -29,10 +29,10 @@ export class ReportsService {
     // Una consulta por tabla cubriendo ambas quincenas.
     const [expenses, incomes] = await Promise.all([
       this.expenses.find({
-        where: { userId, date: Between(previous.start, fortnight.end) },
+        where: { companyId, date: Between(previous.start, fortnight.end) },
         order: { date: 'ASC' },
       }),
-      this.incomes.find({ where: { userId, date: Between(previous.start, fortnight.end) } }),
+      this.incomes.find({ where: { companyId, date: Between(previous.start, fortnight.end) } }),
     ]);
 
     const items: ExpenseItem[] = expenses.map((e) => ({
@@ -61,15 +61,15 @@ export class ReportsService {
   }
 
   /** Totales de las últimas N quincenas (de la más antigua a la más reciente). */
-  async getHistory(userId: string, date?: string, count = 6): Promise<FortnightHistoryItem[]> {
+  async getHistory(companyId: string, date?: string, count = 6): Promise<FortnightHistoryItem[]> {
     const periods: Fortnight[] = [getFortnight(date ?? localToday())];
     while (periods.length < count) periods.unshift(getPreviousFortnight(periods[0]));
     const from = periods[0].start;
     const to = periods[periods.length - 1].end;
 
     const [expenseRows, incomeRows] = await Promise.all([
-      this.sumByDate(this.expenses, userId, from, to),
-      this.sumByDate(this.incomes, userId, from, to),
+      this.sumByDate(this.expenses, companyId, from, to),
+      this.sumByDate(this.incomes, companyId, from, to),
     ]);
 
     return periods.map((p) => {
@@ -81,7 +81,7 @@ export class ReportsService {
 
   private async sumByDate(
     repo: Repository<Expense> | Repository<Income>,
-    userId: string,
+    companyId: string,
     from: string,
     to: string,
   ) {
@@ -89,7 +89,7 @@ export class ReportsService {
       .createQueryBuilder('t')
       .select("to_char(t.date, 'YYYY-MM-DD')", 'date')
       .addSelect('SUM(t.amount)', 'total')
-      .where('t.user_id = :userId', { userId })
+      .where('t.company_id = :companyId', { companyId })
       .andWhere('t.date BETWEEN :from AND :to', { from, to })
       .groupBy('t.date')
       .getRawMany<{ date: string; total: string }>();

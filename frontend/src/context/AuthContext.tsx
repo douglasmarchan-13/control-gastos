@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { tokenStorage, UNAUTHORIZED_EVENT } from '../api/client';
+import { ApiError, tokenStorage, UNAUTHORIZED_EVENT } from '../api/client';
 import { authApi } from '../api/endpoints';
 import type { Session, User } from '../types';
 
@@ -8,7 +8,6 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   setUser: (user: User) => void;
 }
@@ -32,7 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .me()
       .then(setUser)
-      .catch(() => tokenStorage.clear())
+      .catch((error) => {
+        // Solo un 401 invalida la sesión: un corte de red o una recarga a mitad de la petición no la borra.
+        if (error instanceof ApiError && error.status === 401) tokenStorage.clear();
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -53,7 +55,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       setUser,
       login: async (email, password) => startSession(await authApi.login(email, password)),
-      register: async (name, email, password) => startSession(await authApi.register(name, email, password)),
     }),
     [user, loading, logout, startSession],
   );

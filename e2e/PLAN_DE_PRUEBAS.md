@@ -21,23 +21,27 @@ Fuera de alcance: pruebas de base de datos (SQL, revisar tablas) y nuevas prueba
 
 ## 3. Cobertura
 
-### Backend por API (90 casos)
+### Backend por API (125 casos)
 
 | Característica | Reglas que cubre |
 | --- | --- |
 | `salud` | `/health` público y con la BD arriba |
-| `sesion` | 401 sin token o con token alterado; registro con 13 categorías; correo duplicado (409); correo en mayúsculas o con espacios; contraseña incorrecta; validaciones del registro; moneda ISO 4217; `PATCH /me` conserva el perfil |
+| `sesion` | 401 sin token o con token alterado; sin registro público (404); rol, empresa y moneda en la sesión; correo en mayúsculas o con espacios; contraseña incorrecta; moneda ISO 4217; `PATCH /me` conserva el perfil |
 | `categorias` | 13 por defecto ordenadas; crear y recortar el nombre; tipo esencial por defecto; nombre único sin importar mayúsculas; renombrar conserva el resto; eliminar sin gastos; no eliminar con gastos; validaciones |
 | `gastos` | Crear con categoría anidada; filtro por rango (inclusive) y por categoría; orden por fecha; editar y cambiar de categoría; eliminar; validaciones del monto, la fecha y la categoría; categoría inexistente (404); id no UUID (400) |
 | `ingresos` | Crear; filtro por rango; editar y eliminar; validaciones |
-| `aislamiento` | Otra cuenta no ve, no edita ni elimina mis gastos, ingresos y categorías (404); no usa mi categoría; su reporte no incluye mis datos; mis datos quedan intactos |
+| `empresas` | Solo el super administrador gestiona empresas y usuarios; nombre y correo únicos; validaciones; suspender, desactivar y cambiar de rol con efecto inmediato |
+| `roles` | El registrador solo ve y edita sus gastos, sin ingresos, reportes ni administración (403); el gerente ve todo y quién registró; el super administrador no ve movimientos |
+| `aislamiento` | Otra empresa no ve, no edita ni elimina mis gastos, ingresos y categorías (404); no usa mi categoría; su reporte no incluye mis datos; mis datos quedan intactos |
 | `reportes` | Totales, balance, tasa de ahorro y 50/30/20; límites de quincena (meses de 30 y 31 días, febrero normal y bisiesto, cambio de año); top 5; variación total y por categoría; proyección con gastos puntuales; recomendaciones `empty`, `no-income` y `deficit`; gastos hormiga; historial de 6 quincenas; rango de `count` (2 a 24) |
 
-### Pantalla (44 escenarios × escritorio y celular)
+### Pantalla (52 escenarios × escritorio y celular)
 
 | Característica | Qué hace la persona |
 | --- | --- |
-| `acceso` | Sin sesión va al login; registrarse; iniciar sesión; contraseña incorrecta; correo ya registrado; pasar de login a registro; cerrar sesión; token inválido |
+| `acceso` | Sin sesión va al login; iniciar sesión; contraseña incorrecta; sin registro público; cerrar sesión; token inválido |
+| `administracion` | Crear una empresa y su gerente, que entra; suspender; correo repetido; el super administrador no entra a movimientos |
+| `registrador` | Registra un gasto y solo ve los suyos; no abre Inicio, Análisis ni el panel; Ajustes sin moneda ni categorías; el gerente ve quién registró |
 | `registrar-movimiento` | Gasto desde el +; ingreso desde el Inicio; gasto sin descripción y de ayer; otra fecha; montos inválidos; sin categoría; cambiar de tipo; editar; eliminar con confirmación; cerrar sin guardar |
 | `inicio` | Quincena vacía; disponible, % gastado, días restantes y gasto por día; disponible negativo y alerta al Análisis; quincena anterior y volver; barra de navegación |
 | `movimientos` | Agrupado por día y en orden; filtro por categoría; pestaña de ingresos; quincena sin ingresos; quincena anterior |
@@ -50,7 +54,8 @@ Fuera de alcance: pruebas de base de datos (SQL, revisar tablas) y nuevas prueba
 | --- | --- |
 | **Ajustes se quedaba en blanco al cambiar la moneda.** `PATCH /me` respondía el usuario sin `name`: el DTO trae `name: undefined` (con `target: ES2022` los campos de clase existen aunque no se manden) y `Object.assign` lo copiaba. La pantalla hacía `user.name.charAt(0)` y se caía | Corregido en `backend/src/users/users.service.ts`; lo cubren `sesion.feature` y `ajustes.feature` |
 | La API limitaba todas las rutas a 120 peticiones por minuto y `/auth` a 10, sin forma de cambiarlo | Ahora se leen de `THROTTLE_LIMIT` y `THROTTLE_AUTH_LIMIT` (por defecto siguen en 120 y 10) |
+| **Una recarga o un corte de red borraba la sesión.** Si `/me` fallaba por cualquier motivo, la app eliminaba el token guardado (2026-12-26) | Corregido en `frontend/src/context/AuthContext.tsx`: solo un 401 la borra; lo detectó `registrador.feature` |
 
 ## 5. Estado
 
-Última corrida completa: **178 de 178 en verde** (90 de API + 44 × 2 de pantalla) en unos 2 minutos.
+Estado al 2026-12-26: **229 casos en verde** (125 de API + 52 × 2 de pantalla), en unos 5 minutos.

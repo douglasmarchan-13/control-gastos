@@ -27,6 +27,11 @@ if (!existsSync(archivoEnv)) {
   process.exit(1);
 }
 const env = { ...dotenv.parse(readFileSync(archivoEnv)), ...process.env };
+// Las pruebas crean una base y cientos de cuentas: nunca en un servidor remoto (p. ej. Supabase)
+if (!['localhost', '127.0.0.1', '::1'].includes(env.DB_HOST)) {
+  console.error(`Las pruebas locales solo usan un PostgreSQL local y DB_HOST es "${env.DB_HOST}". Corre la suite con las variables DB_* de tu PostgreSQL local.`);
+  process.exit(1);
+}
 const baseDeDatos = env.E2E_DB_NAME || 'control_gastos_e2e';
 if (!/^[a-z0-9_]+$/i.test(baseDeDatos)) {
   console.error(`E2E_DB_NAME inválido: "${baseDeDatos}"`);
@@ -75,6 +80,7 @@ const api = spawn(process.execPath, [path.join(salida, 'main.js')], {
     PORT: env.E2E_API_PORT || '3334',
     CORS_ORIGIN: env.E2E_WEB_ORIGIN || 'http://localhost:5181',
     DB_NAME: baseDeDatos,
+    DB_SSL: 'false',
     THROTTLE_LIMIT: '1000000',
     THROTTLE_AUTH_LIMIT: '1000000',
   },

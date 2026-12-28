@@ -1,16 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
-  const { user, login, register } = useAuth();
+export function AuthPage() {
+  const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const isLogin = mode === 'login';
 
   if (user) return <Navigate to="/" replace />;
 
@@ -19,8 +17,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setError(null);
     setBusy(true);
     try {
-      if (isLogin) await login(email, password);
-      else await register(name, email, password);
+      await login(email, password);
       navigate('/', { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo continuar');
@@ -37,13 +34,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <p>Controla tu dinero quincena a quincena</p>
       </div>
       <form className="form card" onSubmit={handleSubmit}>
-        <h2>{isLogin ? 'Inicia sesión' : 'Crea tu cuenta'}</h2>
-        {!isLogin && (
-          <label className="field">
-            <span className="field__label">Nombre</span>
-            <input className="input" autoComplete="name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-        )}
+        <h2>Inicia sesión</h2>
         <label className="field">
           <span className="field__label">Correo</span>
           <input
@@ -61,13 +52,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <input
             className="input"
             type="password"
-            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            autoComplete="current-password"
             required
-            minLength={isLogin ? undefined : 8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {!isLogin && <small className="muted">Mínimo 8 caracteres</small>}
         </label>
         {error && (
           <p className="form__error" role="alert">
@@ -75,11 +64,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </p>
         )}
         <button className="btn btn--primary btn--block" disabled={busy}>
-          {busy ? 'Un momento…' : isLogin ? 'Entrar' : 'Crear cuenta'}
+          {busy ? 'Un momento…' : 'Entrar'}
         </button>
         <p className="auth__switch">
-          {isLogin ? '¿No tienes cuenta? ' : '¿Ya tienes cuenta? '}
-          <Link to={isLogin ? '/registro' : '/login'}>{isLogin ? 'Regístrate' : 'Inicia sesión'}</Link>
+          ¿No tienes cuenta? Pídesela al administrador.
         </p>
       </form>
     </div>

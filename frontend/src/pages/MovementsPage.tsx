@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { EmptyState, ErrorState, Loader } from '../components/States';
 import { TransactionRow } from '../components/TransactionRow';
+import { useAuth } from '../context/AuthContext';
 import { usePeriod } from '../context/PeriodContext';
 import { useTransactionSheet } from '../context/TransactionSheetContext';
 import { useCategories, useExpenses, useIncomes } from '../hooks/queries';
@@ -22,6 +23,8 @@ function groupByDate<T extends { date: string; amount: number }>(items: T[]) {
 }
 
 export function MovementsPage() {
+  const { user } = useAuth();
+  const isManager = user?.role === 'manager';
   const period = usePeriod();
   const money = useMoney();
   const openSheet = useTransactionSheet();
@@ -31,7 +34,7 @@ export function MovementsPage() {
 
   const categories = useCategories();
   const expenses = useExpenses(range);
-  const incomes = useIncomes(range);
+  const incomes = useIncomes(range, isManager);
 
   const filteredExpenses = useMemo(
     () => (expenses.data ?? []).filter((e) => !categoryId || e.categoryId === categoryId),
@@ -49,23 +52,25 @@ export function MovementsPage() {
   return (
     <>
       <header className="page-header">
-        <h1>Movimientos</h1>
+        <h1>{isManager ? 'Movimientos' : 'Mis gastos'}</h1>
       </header>
       <PeriodSwitcher />
 
-      <div className="segmented" role="tablist">
-        {(['expense', 'income'] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            className={`segmented__item${tab === t ? ' segmented__item--active' : ''}`}
-            onClick={() => setTab(t)}
-          >
-            {t === 'expense' ? 'Gastos' : 'Ingresos'}
-          </button>
-        ))}
-      </div>
+      {isManager && (
+        <div className="segmented" role="tablist">
+          {(['expense', 'income'] as const).map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              className={`segmented__item${tab === t ? ' segmented__item--active' : ''}`}
+              onClick={() => setTab(t)}
+            >
+              {t === 'expense' ? 'Gastos' : 'Ingresos'}
+            </button>
+          ))}
+        </div>
+      )}
 
       {tab === 'expense' && usedCategories.length > 1 && (
         <div className="chips-scroll" role="group" aria-label="Filtrar por categoría">
@@ -114,7 +119,10 @@ export function MovementsPage() {
                     icon={e.category.icon}
                     color={e.category.color}
                     title={e.description}
-                    subtitle={e.note ? `${e.category.name} · ${e.note}` : e.category.name}
+                    // El gerente ve quién registró los gastos que no son suyos.
+                    subtitle={[e.category.name, e.createdBy.id !== user?.id && e.createdBy.name, e.note]
+                      .filter(Boolean)
+                      .join(' · ')}
                     amount={e.amount}
                     onClick={() => openSheet({ type: 'expense', item: e })}
                   />

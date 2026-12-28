@@ -7,7 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../users/user.entity';
+import { Company } from '../companies/company.entity';
 
 /**
  * essential: gastos necesarios (vivienda, comida, servicios, transporte...).
@@ -20,7 +20,7 @@ export enum CategoryKind {
 }
 
 @Entity('categories')
-@Index(['userId', 'name'], { unique: true })
+@Index(['companyId', 'name'], { unique: true })
 export class Category {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -37,12 +37,12 @@ export class Category {
   @Column({ type: 'enum', enum: CategoryKind, enumName: 'category_kind', default: CategoryKind.Essential })
   kind: CategoryKind;
 
-  @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  @Column({ name: 'company_id', type: 'uuid' })
+  companyId: string;
 
-  @ManyToOne(() => User, (user) => user.categories, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
-  user: User;
+  @ManyToOne(() => Company, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'company_id' })
+  company: Company;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

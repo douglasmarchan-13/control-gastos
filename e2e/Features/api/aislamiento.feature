@@ -1,8 +1,8 @@
 # language: es
 @api @aislamiento
-Característica: Cada persona solo ve sus propios datos
-  Regla (README, "Aislamiento por usuario"): cada consulta filtra por el usuario del token; un gasto,
-  ingreso o categoría de otra cuenta responde 404, como si no existiera.
+Característica: Cada empresa solo ve sus propios datos
+  Regla (README, "Aislamiento por empresa"): cada consulta filtra por la empresa de quien la hace; un
+  gasto, ingreso o categoría de otra empresa responde 404, como si no existiera.
 
   Antecedentes:
     Dado que uso el API con una cuenta nueva

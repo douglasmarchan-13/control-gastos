@@ -9,6 +9,7 @@ export function AppLayout() {
   const { user, loading } = useAuth();
   if (loading) return <Loader label="Abriendo tu cuenta…" />;
   if (!user) return <Navigate to="/login" replace />;
+  if (user.role === 'super_admin') return <Navigate to="/admin" replace />;
 
   return (
     <PeriodProvider>

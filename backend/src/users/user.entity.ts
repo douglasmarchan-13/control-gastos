@@ -2,11 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  OneToMany,
+  Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Category } from '../categories/category.entity';
+import { Company } from '../companies/company.entity';
+import { UserRole } from './user-role.enum';
 
 @Entity('users')
 export class User {
@@ -22,11 +25,20 @@ export class User {
   @Column({ name: 'password_hash', type: 'varchar', length: 255, select: false })
   passwordHash: string;
 
-  @Column({ type: 'char', length: 3, default: 'USD' })
-  currency: string;
+  @Column({ type: 'enum', enum: UserRole, enumName: 'user_role' })
+  role: UserRole;
 
-  @OneToMany(() => Category, (category) => category.user)
-  categories: Category[];
+  /** null solo para el super administrador (lo garantiza CHK_users_role_company). */
+  @Index()
+  @Column({ name: 'company_id', type: 'uuid', nullable: true })
+  companyId: string | null;
+
+  @ManyToOne(() => Company, (company) => company.users, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'company_id' })
+  company: Company | null;
+
+  @Column({ type: 'boolean', default: true })
+  active: boolean;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

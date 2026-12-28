@@ -16,8 +16,4 @@ export class PerfilApi {
   iniciarSesion(email: string, password: string) {
     return this.cliente.post('/auth/login', { email, password });
   }
-
-  registrar(datos: { name: string; email: string; password: string }) {
-    return this.cliente.post('/auth/register', datos);
-  }
 }

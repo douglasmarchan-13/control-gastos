@@ -9,9 +9,11 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { decimalTransformer } from '../common/transformers/decimal.transformer';
+import { Company } from '../companies/company.entity';
 import { User } from '../users/user.entity';
 
 @Entity('incomes')
+@Index(['companyId', 'date'])
 @Index(['userId', 'date'])
 export class Income {
   @PrimaryGeneratedColumn('uuid')
@@ -27,10 +29,18 @@ export class Income {
   @Column({ type: 'date' })
   date: string;
 
+  @Column({ name: 'company_id', type: 'uuid' })
+  companyId: string;
+
+  @ManyToOne(() => Company, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'company_id' })
+  company: Company;
+
+  /** Quién lo registró. */
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'user_id' })
   user: User;
 

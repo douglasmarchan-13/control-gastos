@@ -17,8 +17,9 @@ export const useCategories = () =>
 export const useExpenses = (range: Range) =>
   useQuery({ queryKey: keys.expenses(range), queryFn: () => expensesApi.list(range) });
 
-export const useIncomes = (range: Range) =>
-  useQuery({ queryKey: keys.incomes(range), queryFn: () => incomesApi.list(range) });
+/** `enabled`: el registrador no tiene acceso a los ingresos. */
+export const useIncomes = (range: Range, enabled = true) =>
+  useQuery({ queryKey: keys.incomes(range), queryFn: () => incomesApi.list(range), enabled });
 
 export const useFortnightReport = (date: string) =>
   useQuery({ queryKey: keys.report(date), queryFn: () => reportsApi.fortnight(date, todayIso()) });

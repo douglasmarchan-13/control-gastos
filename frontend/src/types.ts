@@ -1,11 +1,44 @@
 export type CategoryKind = 'essential' | 'discretionary';
 
+/** manager = gerente (ve todo lo de su empresa); employee = registrador (solo sus gastos). */
+export type CompanyRole = 'manager' | 'employee';
+export type UserRole = 'super_admin' | CompanyRole;
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: 'Super administrador',
+  manager: 'Gerente',
+  employee: 'Registrador',
+};
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  currency: string;
+  role: UserRole;
+  /** Moneda de su empresa; el super administrador no tiene. */
+  currency: string | null;
+  company: { id: string; name: string } | null;
 }
+
+export interface Company {
+  id: string;
+  name: string;
+  currency: string;
+  active: boolean;
+  userCount: number;
+}
+
+export type CompanyInput = Pick<Company, 'name' | 'currency' | 'active'>;
+
+export interface CompanyUser {
+  id: string;
+  name: string;
+  email: string;
+  role: CompanyRole;
+  active: boolean;
+}
+
+export type CompanyUserInput = Omit<CompanyUser, 'id'> & { password: string };
 
 export interface Session {
   accessToken: string;
@@ -28,6 +61,7 @@ export interface Expense {
   date: string;
   categoryId: string;
   category: Category;
+  createdBy: { id: string; name: string };
   createdAt: string;
 }
 

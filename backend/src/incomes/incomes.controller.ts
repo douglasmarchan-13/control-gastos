@@ -13,44 +13,47 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { DateRangeQueryDto } from '../common/dto/date-range-query.dto';
-import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
+import { CurrentMember, Member } from '../common/decorators/current-user.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 import { CreateIncomeDto } from './dto/create-income.dto';
 import { UpdateIncomeDto } from './dto/update-income.dto';
 import { IncomesService } from './incomes.service';
+import { UserRole } from '../users/user-role.enum';
 
 @ApiTags('Ingresos')
 @ApiBearerAuth()
+@Roles(UserRole.Manager)
 @Controller('incomes')
 export class IncomesController {
   constructor(private readonly incomesService: IncomesService) {}
 
   @Get()
-  findAll(@CurrentUser() user: AuthUser, @Query() range: DateRangeQueryDto) {
-    return this.incomesService.findAll(user.id, range);
+  findAll(@CurrentMember() user: Member, @Query() range: DateRangeQueryDto) {
+    return this.incomesService.findAll(user, range);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.incomesService.findOne(user.id, id);
+  findOne(@CurrentMember() user: Member, @Param('id', ParseUUIDPipe) id: string) {
+    return this.incomesService.findOne(user, id);
   }
 
   @Post()
-  create(@CurrentUser() user: AuthUser, @Body() dto: CreateIncomeDto) {
-    return this.incomesService.create(user.id, dto);
+  create(@CurrentMember() user: Member, @Body() dto: CreateIncomeDto) {
+    return this.incomesService.create(user, dto);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: AuthUser,
+    @CurrentMember() user: Member,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateIncomeDto,
   ) {
-    return this.incomesService.update(user.id, id, dto);
+    return this.incomesService.update(user, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.incomesService.remove(user.id, id);
+  remove(@CurrentMember() user: Member, @Param('id', ParseUUIDPipe) id: string) {
+    return this.incomesService.remove(user, id);
   }
 }

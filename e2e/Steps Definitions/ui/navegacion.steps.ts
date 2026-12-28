@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../Funciones Personalizadas/fixtures';
 import { fijarHoy, sembrarSesion } from '../../Funciones Personalizadas/sesion';
-import { miCuenta } from '../comunes.steps';
+import { miCuenta, usarCuentaNueva } from '../comunes.steps';
 
 // Abrir pantallas con la sesión de la cuenta del escenario y moverse con la barra inferior.
 // Los steps solo orquestan: los localizadores y las acciones viven en el Repositorio de objetos.
@@ -9,6 +9,7 @@ import { miCuenta } from '../comunes.steps';
 const RUTAS: Record<string, RegExp> = {
   Inicio: /\/$/,
   Movimientos: /\/movimientos$/,
+  'Mis gastos': /\/movimientos$/,
   Análisis: /\/analisis$/,
   Ajustes: /\/ajustes$/,
 };
@@ -26,9 +27,8 @@ Given('que abro la pantalla {string}', async ({ page, contexto, inicioPage, movi
 });
 
 Given('que entré a la app con una cuenta nueva', async ({ page, api, contexto, inicioPage }) => {
-  contexto.cuenta = await api.cuentaNueva();
-  contexto.cliente = api.de(contexto.cuenta);
-  await sembrarSesion(page, contexto.cuenta.token);
+  await usarCuentaNueva(api, contexto);
+  await sembrarSesion(page, miCuenta(contexto).token);
   contexto.datos.sesionSembrada = true;
   await fijarHoy(page, contexto.hoy);
   await inicioPage.abrir();

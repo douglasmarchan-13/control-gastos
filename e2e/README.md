@@ -56,7 +56,7 @@ Filtrar por etiqueta: `npx playwright test --grep @gastos`; un solo proyecto: `-
 
 ## Cómo se aíslan los datos
 
-- **Cada escenario registra su propia cuenta** por API (`e2e.<id>@pruebas.test`). Los totales, listas y recomendaciones de un escenario nunca se mezclan con los de otro, aunque corran en paralelo, y no hay limpieza que hacer.
+- **Cada escenario usa su propia empresa y su gerente**, que crea por API el super administrador de pruebas (`e2e.<id>@pruebas.test`; en qa se da con `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD`). Los totales, listas y recomendaciones de un escenario nunca se mezclan con los de otro, aunque corran en paralelo, y no hay limpieza que hacer.
 - **En local, Playwright levanta su propia API y su propio frontend** (`webServer` en `playwright.config.ts`):
   - API en `http://localhost:3334/api` (`scripts/api-de-pruebas.mjs`): compila el backend en `backend/dist-e2e/`, usa la base **`control_gastos_e2e`** (la crea si no existe; las migraciones corren solas) y sube `THROTTLE_LIMIT` / `THROTTLE_AUTH_LIMIT`. Con los límites de producción (120 por minuto, 10 en `/auth`) la suite recibiría 429.
   - Vite en `http://localhost:5181` con `VITE_API_URL` apuntando a esa API (`--bypass-lock` para convivir con tu `npm run dev` en :5180).

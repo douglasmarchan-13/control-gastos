@@ -2,6 +2,10 @@ import { http } from './client';
 import type {
   Category,
   CategoryInput,
+  Company,
+  CompanyInput,
+  CompanyUser,
+  CompanyUserInput,
   Expense,
   ExpenseInput,
   FortnightHistoryItem,
@@ -19,10 +23,18 @@ export interface Range {
 
 export const authApi = {
   login: (email: string, password: string) => http.post<Session>('/auth/login', { email, password }),
-  register: (name: string, email: string, password: string) =>
-    http.post<Session>('/auth/register', { name, email, password }),
   me: () => http.get<User>('/me'),
-  updateProfile: (data: Partial<Pick<User, 'name' | 'currency'>>) => http.patch<User>('/me', data),
+  updateProfile: (data: { name?: string; currency?: string }) => http.patch<User>('/me', data),
+};
+
+export const adminApi = {
+  companies: () => http.get<Company[]>('/admin/companies'),
+  createCompany: (data: Partial<CompanyInput>) => http.post<Company>('/admin/companies', data),
+  updateCompany: (id: string, data: Partial<CompanyInput>) => http.patch<Company>(`/admin/companies/${id}`, data),
+  users: (companyId: string) => http.get<CompanyUser[]>(`/admin/companies/${companyId}/users`),
+  createUser: (companyId: string, data: Partial<CompanyUserInput>) =>
+    http.post<CompanyUser>(`/admin/companies/${companyId}/users`, data),
+  updateUser: (id: string, data: Partial<CompanyUserInput>) => http.patch<CompanyUser>(`/admin/users/${id}`, data),
 };
 
 export const categoriesApi = {

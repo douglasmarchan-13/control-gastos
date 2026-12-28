@@ -10,9 +10,11 @@ import {
 } from 'typeorm';
 import { Category } from '../categories/category.entity';
 import { decimalTransformer } from '../common/transformers/decimal.transformer';
+import { Company } from '../companies/company.entity';
 import { User } from '../users/user.entity';
 
 @Entity('expenses')
+@Index(['companyId', 'date'])
 @Index(['userId', 'date'])
 export class Expense {
   @PrimaryGeneratedColumn('uuid')
@@ -38,10 +40,18 @@ export class Expense {
   @JoinColumn({ name: 'category_id' })
   category: Category;
 
+  @Column({ name: 'company_id', type: 'uuid' })
+  companyId: string;
+
+  @ManyToOne(() => Company, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'company_id' })
+  company: Company;
+
+  /** Quién lo registró. */
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'user_id' })
   user: User;
 

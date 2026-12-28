@@ -1,6 +1,6 @@
 import { CategoryKind } from './category.entity';
 
-/** Categorías que se crean automáticamente al registrarse. */
+/** Categorías que se crean automáticamente en cada empresa nueva. */
 export const buildDefaultCategories = () => [
   { name: 'Comida', icon: '🛒', color: '#22c55e', kind: CategoryKind.Essential },
   { name: 'Vivienda', icon: '🏠', color: '#3b82f6', kind: CategoryKind.Essential },

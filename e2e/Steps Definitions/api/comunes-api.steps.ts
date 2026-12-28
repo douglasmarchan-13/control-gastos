@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../Funciones Personalizadas/fixtures';
 import type { ContextoEscenario } from '../../Funciones Personalizadas/fixtures';
 import { mensajesDeError, valorEn, type RespuestaApi } from '../../Funciones Personalizadas/api';
-import { miCuenta } from '../comunes.steps';
+import { miCuenta, miRegistrador, usarCuentaNueva } from '../comunes.steps';
 
 // Pasos genéricos del API. Las rutas y cuerpos pueden usar {{dato}}: se reemplaza por lo que dejó un
 // paso "Dado" en contexto.datos (ids reales de la cuenta del escenario), así el .feature no lleva ids fijos.
@@ -44,8 +44,7 @@ Given('que uso el API sin sesión', async ({ api, contexto }) => {
 });
 
 Given('que uso el API con una cuenta nueva', async ({ api, contexto }) => {
-  contexto.cuenta = await api.cuentaNueva();
-  contexto.cliente = api.de(contexto.cuenta);
+  await usarCuentaNueva(api, contexto);
 });
 
 Given('que uso el API con la cuenta de la otra persona', async ({ api, contexto }) => {
@@ -62,6 +61,14 @@ Given('que uso el API con un token con la firma alterada', async ({ api, context
   const cuenta = await api.cuentaNueva();
   const [cabecera, datos] = cuenta.token.split('.');
   contexto.cliente = api.anonimo.conToken(`${cabecera}.${datos}.firmaFalsaQueNoCoincide`);
+});
+
+Given('que uso el API como super administrador', async ({ api, contexto }) => {
+  contexto.cliente = await api.superAdmin();
+});
+
+When('uso el API con la cuenta del registrador', async ({ api, contexto }) => {
+  contexto.cliente = api.de(miRegistrador(contexto));
 });
 
 // --- Peticiones ---
@@ -112,7 +119,7 @@ Then('el error dice {string}', async ({ contexto }, texto: string) => {
 Then('la respuesta contiene:', async ({ contexto }, tabla) => {
   const r = respuestaActual(contexto);
   for (const { campo, valor } of tabla.hashes() as { campo: string; valor: string }[]) {
-    expect(comoTexto(valorEn(r.body, campo)), `Campo "${campo}" en ${describir(r)}`).toBe(valor);
+    expect(comoTexto(valorEn(r.body, campo)), `Campo "${campo}" en ${describir(r)}`).toBe(resolver(valor, contexto));
   }
 });
 
