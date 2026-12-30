@@ -92,14 +92,21 @@ Detalles en [e2e/README.md](e2e/README.md) y cobertura en [e2e/PLAN_DE_PRUEBAS.m
   un toque, fecha *Hoy / Ayer / otra*. La descripción es opcional.
 - **Inicio**: disponible de la quincena, % gastado del ingreso, días restantes y cuánto puedes
   gastar por día, alerta principal, mayores categorías y últimos movimientos.
+- **Filtro de fechas** en Inicio, Movimientos y Análisis: por quincena o por mes (con flechas, sin pasar
+  del actual) o por periodo desde - hasta (máximo 366 días). Cambia todos los datos y gráficas.
 - **Movimientos**: gastos e ingresos agrupados por día, filtro por categoría, toca para editar o eliminar.
-- **Análisis de la quincena**:
-  - Tus 5 mayores gastos y ranking de categorías con variación vs. la quincena anterior.
+- **Análisis de la quincena, el mes o el periodo elegido**:
+  - Tus 5 mayores gastos y ranking de categorías con variación vs. el periodo anterior.
   - Regla 50/30/20 (esenciales / no esenciales / ahorro).
-  - Gasto por día con línea de límite diario, gastos hormiga y tendencia de 6 quincenas.
+  - Gasto por día con línea de límite diario (por semana o por mes si el periodo es largo), gastos
+    hormiga y tendencia de los últimos 6 periodos.
   - **"Dónde puedes mejorar"**: recomendaciones con ahorro estimado (déficit, proyección,
     ahorro bajo, exceso de no esenciales, categorías que crecieron, gastos hormiga, día de la
     semana con más antojos, gastos puntuales grandes…).
+- **Plan de gastos** (pestaña de Análisis): máximo por categoría como % del ingreso o como monto fijo por
+  quincena, con una barra por categoría que indica si vas bien, estás cerca del máximo (desde el 80 %) o te
+  pasaste. En un mes el monto fijo cuenta dos quincenas y en un periodo libre, su parte proporcional. El
+  Inicio muestra las categorías que necesitan atención.
 - **Ajustes**: moneda y categorías propias (icono, color y tipo esencial / no esencial).
 - Modo oscuro automático, áreas táctiles ≥ 44 px, safe areas de iOS, PWA instalable.
 
@@ -111,12 +118,13 @@ backend/src
 ├── admin/         empresas y usuarios (solo super administrador)
 ├── companies/     entidad de la empresa
 ├── users/         perfil (GET/PATCH /me) y roles
-├── categories/    CRUD; se crean 13 categorías por defecto en cada empresa nueva
+├── categories/    CRUD; se crean 14 categorías por defecto en cada empresa nueva
 ├── incomes/       CRUD con filtro por rango de fechas
 ├── expenses/      CRUD con filtro por rango y categoría
-├── reports/       análisis de quincena e historial
-│   ├── fortnight-report.ts   cálculo del reporte (función pura)
+├── reports/       análisis por quincena, mes o rango e historial
+│   ├── period-report.ts      cálculo del reporte (función pura)
 │   └── insights.ts           reglas de recomendaciones (funciones puras, testeadas)
+├── budgets/       plan de gastos: máximo por categoría y su avance
 ├── common/        guards globales de JWT y de roles, @Public(), @Roles(), @CurrentUser(), @CurrentMember(), utilidades de fechas
 ├── database/      configuración TypeORM y migraciones
 └── config/        validación de variables de entorno al arrancar
@@ -148,7 +156,10 @@ Decisiones:
 | CRUD   | `/api/incomes?from=&to=`               | Ingresos                          |
 | CRUD   | `/api/expenses?from=&to=&categoryId=`  | Gastos                            |
 | GET    | `/api/reports/fortnight?date=&today=`  | Análisis completo de la quincena  |
-| GET    | `/api/reports/history?date=&count=6`   | Totales de las últimas quincenas  |
+| GET    | `/api/reports/period?type=&date=&from=&to=&today=` | Lo mismo por `type`: `fortnight` o `month` (con `date`) o `range` (con `from` y `to`) |
+| GET    | `/api/reports/history?type=&date=&from=&to=&count=6` | Totales de los últimos periodos |
+| GET    | `/api/budgets?type=&date=&from=&to=`   | Plan de gastos: límite, gastado y estado por categoría |
+| PUT/DELETE | `/api/budgets/:categoryId`         | Fija (`{type: percent o amount, value}`) o quita el límite |
 | GET    | `/api/health`                          | Estado de la API y la BD          |
 
 ## Cómo se definen las quincenas

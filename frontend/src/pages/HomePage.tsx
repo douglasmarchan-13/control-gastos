@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Minus, Plus } from 'lucide-react';
+import { BudgetSummary } from '../components/BudgetSummary';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { EmptyState, ErrorState, Loader } from '../components/States';
 import { TransactionRow } from '../components/TransactionRow';
@@ -8,19 +9,22 @@ import { InsightCard } from '../components/InsightCard';
 import { useAuth } from '../context/AuthContext';
 import { usePeriod } from '../context/PeriodContext';
 import { useTransactionSheet } from '../context/TransactionSheetContext';
-import { useExpenses, useFortnightReport, useIncomes } from '../hooks/queries';
+import { useBudgetPlan, useExpenses, useIncomes, usePeriodReport } from '../hooks/queries';
 import { useMoney } from '../hooks/useMoney';
 import { dayLabel } from '../lib/dates';
 import { formatPercent } from '../lib/format';
+import { PERIOD_TEXT } from '../lib/periods';
 
 export function HomePage() {
   const { user } = useAuth();
   const period = usePeriod();
+  const text = PERIOD_TEXT[period.type];
   const money = useMoney();
   const openSheet = useTransactionSheet();
   const range = { from: period.start, to: period.end };
 
-  const report = useFortnightReport(period.date);
+  const report = usePeriodReport(period.query);
+  const plan = useBudgetPlan(period.query);
   const expenses = useExpenses(range);
   const incomes = useIncomes(range);
 
@@ -41,7 +45,7 @@ export function HomePage() {
       <header className="page-header">
         <div>
           <p className="muted">Hola, {user?.name.split(' ')[0]} 👋</p>
-          <h1>Tu quincena</h1>
+          <h1>{text.title}</h1>
         </div>
       </header>
       <PeriodSwitcher />
@@ -90,7 +94,7 @@ export function HomePage() {
             {r.period.isCurrent && (
               <p className="hero__foot">
                 {r.period.remainingDays === 0
-                  ? 'Último día de la quincena'
+                  ? text.lastDay
                   : `Quedan ${r.period.remainingDays} días`}
                 {r.projection?.dailyBudget != null && r.period.remainingDays > 0 && (
                   <> · puedes gastar <strong>{money(r.projection.dailyBudget)}</strong> por día</>
@@ -114,6 +118,8 @@ export function HomePage() {
               <ChevronRight size={20} className="link-card__chevron" />
             </Link>
           )}
+
+          {plan.data && <BudgetSummary plan={plan.data} />}
 
           {r.byCategory.length > 0 && (
             <section className="card">
@@ -146,7 +152,7 @@ export function HomePage() {
               </Link>
             </header>
             {recent.length === 0 ? (
-              <EmptyState icon="🧾" title="Aún no hay movimientos en esta quincena">
+              <EmptyState icon="🧾" title={`Aún no hay movimientos ${text.inThis}`}>
                 <p className="muted">Toca el botón + para registrar tu primer gasto.</p>
               </EmptyState>
             ) : (

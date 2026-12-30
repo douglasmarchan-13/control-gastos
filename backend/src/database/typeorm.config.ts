@@ -4,9 +4,12 @@ import { User } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { Income } from '../incomes/income.entity';
 import { Expense } from '../expenses/expense.entity';
+import { Budget } from '../budgets/budget.entity';
 import { Company } from '../companies/company.entity';
 import { InitialSchema1766620800000 } from './migrations/1766620800000-InitialSchema';
 import { MultiCompany1766793600000 } from './migrations/1766793600000-MultiCompany';
+import { SavingsCategory1798588800000 } from './migrations/1798588800000-SavingsCategory';
+import { Budgets1798632000000 } from './migrations/1798632000000-Budgets';
 
 type Env = Record<string, string | undefined>;
 
@@ -31,8 +34,13 @@ export function buildDataSourceOptions(env: Env): DataSourceOptions {
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
     ssl: sslOptions(env),
-    entities: [Company, User, Category, Income, Expense],
-    migrations: [InitialSchema1766620800000, MultiCompany1766793600000],
+    entities: [Company, User, Category, Income, Expense, Budget],
+    migrations: [
+      InitialSchema1766620800000,
+      MultiCompany1766793600000,
+      SavingsCategory1798588800000,
+      Budgets1798632000000,
+    ],
     // Nunca sincronizar el esquema automáticamente: los cambios van por migraciones.
     synchronize: false,
     migrationsRun: true,

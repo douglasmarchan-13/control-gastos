@@ -1,18 +1,39 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
 import { Expense } from '../expenses/expense.entity';
 import { Income } from '../incomes/income.entity';
-import { Fortnight, getFortnight, getPreviousFortnight } from '../common/utils/fortnight.util';
-import { buildFortnightReport, fortnightLabel, round2, sum } from './fortnight-report';
-import { ExpenseItem, FortnightHistoryItem } from './report.types';
+import {
+  countDays,
+  fortnightPeriod,
+  MAX_RANGE_DAYS,
+  monthPeriod,
+  Period,
+  PeriodType,
+  previousPeriod,
+  rangePeriod,
+} from '../common/utils/period.util';
+import { PeriodSelectionDto } from './dto/report-query.dto';
+import { buildPeriodReport, round2, sum } from './period-report';
+import { ExpenseItem, PeriodHistoryItem } from './report.types';
 
 const localToday = () => {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
-const inRange = (date: string, f: Fortnight) => date >= f.start && date <= f.end;
+const inRange = (date: string, p: Period) => date >= p.start && date <= p.end;
+
+export function resolvePeriod({ type, date, from, to }: PeriodSelectionDto, today: string): Period {
+  if (type === PeriodType.Month) return monthPeriod(date ?? today);
+  if (type !== PeriodType.Range) return fortnightPeriod(date ?? today);
+
+  if (!from || !to) throw new BadRequestException('Indica la fecha desde y la fecha hasta');
+  const days = countDays(from, to);
+  if (days < 1) throw new BadRequestException('La fecha desde no puede ser posterior a la fecha hasta');
+  if (!(days <= MAX_RANGE_DAYS)) throw new BadRequestException(`El periodo no puede pasar de ${MAX_RANGE_DAYS} días`);
+  return rangePeriod(from, to);
+}
 
 @Injectable()
 export class ReportsService {
@@ -21,18 +42,18 @@ export class ReportsService {
     @InjectRepository(Income) private readonly incomes: Repository<Income>,
   ) {}
 
-  async getFortnightReport(companyId: string, date?: string, today?: string) {
+  async getPeriodReport(companyId: string, selection: PeriodSelectionDto, today?: string) {
     const currentDay = today ?? localToday();
-    const fortnight = getFortnight(date ?? currentDay);
-    const previous = getPreviousFortnight(fortnight);
+    const period = resolvePeriod(selection, currentDay);
+    const previous = previousPeriod(period);
 
-    // Una consulta por tabla cubriendo ambas quincenas.
+    // Una consulta por tabla cubriendo ambos periodos.
     const [expenses, incomes] = await Promise.all([
       this.expenses.find({
-        where: { companyId, date: Between(previous.start, fortnight.end) },
+        where: { companyId, date: Between(previous.start, period.end) },
         order: { date: 'ASC' },
       }),
-      this.incomes.find({ where: { companyId, date: Between(previous.start, fortnight.end) } }),
+      this.incomes.find({ where: { companyId, date: Between(previous.start, period.end) } }),
     ]);
 
     const items: ExpenseItem[] = expenses.map((e) => ({
@@ -49,21 +70,21 @@ export class ReportsService {
       },
     }));
 
-    return buildFortnightReport({
-      fortnight,
+    return buildPeriodReport({
+      period,
       previous,
       today: currentDay,
-      expenses: items.filter((e) => inRange(e.date, fortnight)),
+      expenses: items.filter((e) => inRange(e.date, period)),
       previousExpenses: items.filter((e) => inRange(e.date, previous)),
-      incomes: incomes.filter((i) => inRange(i.date, fortnight)),
+      incomes: incomes.filter((i) => inRange(i.date, period)),
       previousIncomes: incomes.filter((i) => inRange(i.date, previous)),
     });
   }
 
-  /** Totales de las últimas N quincenas (de la más antigua a la más reciente). */
-  async getHistory(companyId: string, date?: string, count = 6): Promise<FortnightHistoryItem[]> {
-    const periods: Fortnight[] = [getFortnight(date ?? localToday())];
-    while (periods.length < count) periods.unshift(getPreviousFortnight(periods[0]));
+  /** Totales de los últimos N periodos (del más antiguo al más reciente). */
+  async getHistory(companyId: string, selection: PeriodSelectionDto, count = 6): Promise<PeriodHistoryItem[]> {
+    const periods: Period[] = [resolvePeriod(selection, localToday())];
+    while (periods.length < count) periods.unshift(previousPeriod(periods[0]));
     const from = periods[0].start;
     const to = periods[periods.length - 1].end;
 
@@ -75,7 +96,7 @@ export class ReportsService {
     return periods.map((p) => {
       const income = sum(incomeRows.filter((r) => inRange(r.date, p)).map((r) => r.total));
       const expenses = sum(expenseRows.filter((r) => inRange(r.date, p)).map((r) => r.total));
-      return { start: p.start, end: p.end, label: fortnightLabel(p), income, expenses, balance: round2(income - expenses) };
+      return { start: p.start, end: p.end, label: p.label, income, expenses, balance: round2(income - expenses) };
     });
   }
 

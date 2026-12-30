@@ -21,21 +21,22 @@ Fuera de alcance: pruebas de base de datos (SQL, revisar tablas) y nuevas prueba
 
 ## 3. Cobertura
 
-### Backend por API (125 casos)
+### Backend por API (149 casos)
 
 | Característica | Reglas que cubre |
 | --- | --- |
 | `salud` | `/health` público y con la BD arriba |
 | `sesion` | 401 sin token o con token alterado; sin registro público (404); rol, empresa y moneda en la sesión; correo en mayúsculas o con espacios; contraseña incorrecta; moneda ISO 4217; `PATCH /me` conserva el perfil |
-| `categorias` | 13 por defecto ordenadas; crear y recortar el nombre; tipo esencial por defecto; nombre único sin importar mayúsculas; renombrar conserva el resto; eliminar sin gastos; no eliminar con gastos; validaciones |
+| `categorias` | 14 por defecto ordenadas; crear y recortar el nombre; tipo esencial por defecto; nombre único sin importar mayúsculas; renombrar conserva el resto; eliminar sin gastos; no eliminar con gastos; validaciones |
 | `gastos` | Crear con categoría anidada; filtro por rango (inclusive) y por categoría; orden por fecha; editar y cambiar de categoría; eliminar; validaciones del monto, la fecha y la categoría; categoría inexistente (404); id no UUID (400) |
 | `ingresos` | Crear; filtro por rango; editar y eliminar; validaciones |
 | `empresas` | Solo el super administrador gestiona empresas y usuarios; nombre y correo únicos; validaciones; suspender, desactivar y cambiar de rol con efecto inmediato |
 | `roles` | El registrador solo ve y edita sus gastos, sin ingresos, reportes ni administración (403); el gerente ve todo y quién registró; el super administrador no ve movimientos |
 | `aislamiento` | Otra empresa no ve, no edita ni elimina mis gastos, ingresos y categorías (404); no usa mi categoría; su reporte no incluye mis datos; mis datos quedan intactos |
-| `reportes` | Totales, balance, tasa de ahorro y 50/30/20; límites de quincena (meses de 30 y 31 días, febrero normal y bisiesto, cambio de año); top 5; variación total y por categoría; proyección con gastos puntuales; recomendaciones `empty`, `no-income` y `deficit`; gastos hormiga; historial de 6 quincenas; rango de `count` (2 a 24) |
+| `reportes` | Totales, balance, tasa de ahorro y 50/30/20; límites de quincena (meses de 30 y 31 días, febrero normal y bisiesto, cambio de año); top 5; variación total y por categoría; proyección con gastos puntuales; recomendaciones `empty`, `no-income` y `deficit`; gastos hormiga; historial de 6 quincenas; rango de `count` (2 a 24); reporte por mes y por rango, periodos inválidos e historial por meses |
+| `plan-gastos` | Máximo por % del ingreso y por monto fijo; orden y totales; umbrales (80 % y 100 %); quincena, mes y rango; % sin ingresos; reemplazar y quitar; eliminar la categoría; validaciones; otra empresa (404); registrador (403) |
 
-### Pantalla (52 escenarios × escritorio y celular)
+### Pantalla (64 escenarios × escritorio y celular)
 
 | Característica | Qué hace la persona |
 | --- | --- |
@@ -45,7 +46,9 @@ Fuera de alcance: pruebas de base de datos (SQL, revisar tablas) y nuevas prueba
 | `registrar-movimiento` | Gasto desde el +; ingreso desde el Inicio; gasto sin descripción y de ayer; otra fecha; montos inválidos; sin categoría; cambiar de tipo; editar; eliminar con confirmación; cerrar sin guardar |
 | `inicio` | Quincena vacía; disponible, % gastado, días restantes y gasto por día; disponible negativo y alerta al Análisis; quincena anterior y volver; barra de navegación |
 | `movimientos` | Agrupado por día y en orden; filtro por categoría; pestaña de ingresos; quincena sin ingresos; quincena anterior |
+| `periodo` | Ver por mes y volver; no avanzar más allá del actual; periodo desde - hasta; fechas al revés; el filtro se conserva en Análisis e Inicio; gráfica agrupada en periodos largos |
 | `analisis` | Quincena vacía; top 5 y variación; sin ingresos; déficit con ahorro posible; gastos hormiga |
+| `plan-gastos` | Poner un máximo por % y por monto; pasarse y verlo en el Inicio; vista por mes; cambiar y quitar; valores inválidos |
 | `ajustes` | Perfil y moneda; cambiar la moneda; crear una categoría y usarla; nombre repetido; no eliminar con gastos; eliminar sin gastos |
 
 ## 4. Hallazgos de la primera corrida (2026-12-25)
@@ -58,4 +61,4 @@ Fuera de alcance: pruebas de base de datos (SQL, revisar tablas) y nuevas prueba
 
 ## 5. Estado
 
-Estado al 2026-12-26: **229 casos en verde** (125 de API + 52 × 2 de pantalla), en unos 5 minutos.
+Estado al 2026-12-30: **277 casos en verde** (149 de API + 64 × 2 de pantalla), en unos 5 minutos.

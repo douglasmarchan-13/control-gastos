@@ -11,11 +11,12 @@ const RUTAS: Record<string, RegExp> = {
   Movimientos: /\/movimientos$/,
   'Mis gastos': /\/movimientos$/,
   Análisis: /\/analisis$/,
+  'Plan de gastos': /\/analisis\/plan$/,
   Ajustes: /\/ajustes$/,
 };
 
-Given('que abro la pantalla {string}', async ({ page, contexto, inicioPage, movimientosPage, analisisPage, ajustesPage }, pantalla: string) => {
-  const pantallas = { Inicio: inicioPage, Movimientos: movimientosPage, Análisis: analisisPage, Ajustes: ajustesPage };
+Given('que abro la pantalla {string}', async ({ page, contexto, inicioPage, movimientosPage, analisisPage, planGastosPage, ajustesPage }, pantalla: string) => {
+  const pantallas = { Inicio: inicioPage, Movimientos: movimientosPage, Análisis: analisisPage, 'Plan de gastos': planGastosPage, Ajustes: ajustesPage };
   const destino = pantallas[pantalla as keyof typeof pantallas];
   if (!destino) throw new Error(`Pantalla desconocida: "${pantalla}". Usa una de: ${Object.keys(pantallas).join(', ')}`);
   if (!contexto.datos.sesionSembrada) {

@@ -1,4 +1,5 @@
 import { CategoryKind } from '../categories/category.entity';
+import { Period } from '../common/utils/period.util';
 
 export type InsightLevel = 'danger' | 'warning' | 'info' | 'success';
 
@@ -36,17 +37,12 @@ export interface CategoryBreakdown {
   /** Proporción del total de gastos (0..1). */
   share: number;
   previousTotal: number;
-  /** Variación vs. quincena anterior (0.25 = +25%). null si antes no hubo gasto. */
+  /** Variación vs. periodo anterior (0.25 = +25%). null si antes no hubo gasto. */
   change: number | null;
 }
 
-export interface FortnightReport {
-  period: {
-    start: string;
-    end: string;
-    half: 1 | 2;
-    label: string;
-    totalDays: number;
+export interface PeriodReport {
+  period: Period & {
     elapsedDays: number;
     remainingDays: number;
     isCurrent: boolean;
@@ -70,7 +66,7 @@ export interface FortnightReport {
   insights: Insight[];
 }
 
-export interface FortnightHistoryItem {
+export interface PeriodHistoryItem {
   start: string;
   end: string;
   label: string;

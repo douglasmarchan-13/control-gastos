@@ -9,6 +9,7 @@ import { InicioPage } from '../Repositorio de objetos/InicioPage';
 import { HojaMovimiento } from '../Repositorio de objetos/HojaMovimiento';
 import { MovimientosPage } from '../Repositorio de objetos/MovimientosPage';
 import { AnalisisPage } from '../Repositorio de objetos/AnalisisPage';
+import { PlanGastosPage } from '../Repositorio de objetos/PlanGastosPage';
 import { AjustesPage } from '../Repositorio de objetos/AjustesPage';
 import { AdministracionPage } from '../Repositorio de objetos/AdministracionPage';
 import { HojaCategoria } from '../Repositorio de objetos/HojaCategoria';
@@ -54,6 +55,7 @@ interface Fixtures {
   hojaMovimiento: HojaMovimiento;
   movimientosPage: MovimientosPage;
   analisisPage: AnalisisPage;
+  planGastosPage: PlanGastosPage;
   ajustesPage: AjustesPage;
   hojaCategoria: HojaCategoria;
   administracionPage: AdministracionPage;
@@ -77,6 +79,7 @@ export const test = base.extend<Fixtures>({
   hojaMovimiento: async ({ page }, use) => use(new HojaMovimiento(page)),
   movimientosPage: async ({ page }, use) => use(new MovimientosPage(page)),
   analisisPage: async ({ page }, use) => use(new AnalisisPage(page)),
+  planGastosPage: async ({ page }, use) => use(new PlanGastosPage(page)),
   ajustesPage: async ({ page }, use) => use(new AjustesPage(page)),
   administracionPage: async ({ page }, use) => use(new AdministracionPage(page)),
   hojaCategoria: async ({ page }, use) => use(new HojaCategoria(page)),

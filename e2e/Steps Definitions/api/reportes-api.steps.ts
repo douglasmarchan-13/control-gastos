@@ -5,7 +5,7 @@ import { ReportesApi } from '../../Servicios API/ReportesApi';
 import { cliente, describir, respuestaActual } from './comunes-api.steps';
 import type { ContextoEscenario } from '../../Funciones Personalizadas/fixtures';
 
-// Reportes por API (/reports/fortnight y /reports/history)
+// Reportes por API (/reports/fortnight, /reports/period y /reports/history)
 
 interface Recomendacion {
   id: string;
@@ -25,6 +25,17 @@ const coincide = (id: string) => (i: Recomendacion) => i.id === id || i.id.start
 When('consulto el reporte de la quincena del {string} con hoy {string}', async ({ contexto }, fecha: string, hoy: string) => {
   contexto.respuesta = await new ReportesApi(cliente(contexto)).quincena(fecha, hoy);
 });
+
+When('consulto el reporte del mes del {string} con hoy {string}', async ({ contexto }, fecha: string, hoy: string) => {
+  contexto.respuesta = await new ReportesApi(cliente(contexto)).mes(fecha, hoy);
+});
+
+When(
+  'consulto el reporte desde el {string} hasta el {string} con hoy {string}',
+  async ({ contexto }, desde: string, hasta: string, hoy: string) => {
+    contexto.respuesta = await new ReportesApi(cliente(contexto)).rango(desde, hasta, hoy);
+  },
+);
 
 When('consulto el historial de {int} quincenas hasta el {string}', async ({ contexto }, cantidad: number, fecha: string) => {
   contexto.respuesta = await new ReportesApi(cliente(contexto)).historial(fecha, cantidad);

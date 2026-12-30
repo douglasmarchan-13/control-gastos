@@ -4,6 +4,7 @@ import { resolverFecha } from '../Funciones Personalizadas/fechas';
 import type { Cuenta } from '../Funciones Personalizadas/cuentas';
 import { ClienteApi } from '../Funciones Personalizadas/api';
 import { CategoriasApi } from '../Servicios API/CategoriasApi';
+import { PlanGastosApi, type Limite } from '../Servicios API/PlanGastosApi';
 import { MovimientosApi } from '../Servicios API/MovimientosApi';
 
 // Pasos compartidos por la pantalla y el API: la cuenta del escenario, su fecha de "hoy" y los datos
@@ -97,6 +98,17 @@ Given(
     });
   },
 );
+
+Given('que puse los límites:', async ({ api, contexto }, tabla) => {
+  const { categorias } = preparador(contexto, api);
+  const plan = new PlanGastosApi(api.de(miCuenta(contexto)));
+  for (const fila of tabla.hashes() as Record<string, string>[]) {
+    await plan.ponerLimite(await idDeCategoria(contexto, categorias, fila.categoria), {
+      type: fila.tipo as Limite['type'],
+      value: Number(fila.valor),
+    });
+  }
+});
 
 Given('que registré los gastos:', async ({ api, contexto }, tabla) => {
   const { categorias, movimientos } = preparador(contexto, api);

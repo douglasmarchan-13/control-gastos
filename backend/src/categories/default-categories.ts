@@ -9,6 +9,7 @@ export const buildDefaultCategories = () => [
   { name: 'Salud', icon: '💊', color: '#ef4444', kind: CategoryKind.Essential },
   { name: 'Educación', icon: '📚', color: '#8b5cf6', kind: CategoryKind.Essential },
   { name: 'Deudas', icon: '💳', color: '#64748b', kind: CategoryKind.Essential },
+  { name: 'Ahorro', icon: '🐷', color: '#10b981', kind: CategoryKind.Essential },
   { name: 'Restaurantes', icon: '🍔', color: '#f97316', kind: CategoryKind.Discretionary },
   { name: 'Ocio', icon: '🎮', color: '#ec4899', kind: CategoryKind.Discretionary },
   { name: 'Compras', icon: '🛍️', color: '#d946ef', kind: CategoryKind.Discretionary },

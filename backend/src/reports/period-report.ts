@@ -1,18 +1,13 @@
 import { CategoryKind } from '../categories/category.entity';
-import { eachDay, Fortnight } from '../common/utils/fortnight.util';
+import { eachDay } from '../common/utils/fortnight.util';
+import { Period } from '../common/utils/period.util';
 import { generateInsights } from './insights';
-import { CategoryBreakdown, ExpenseItem, FortnightReport, IncomeItem } from './report.types';
+import { CategoryBreakdown, ExpenseItem, PeriodReport, IncomeItem } from './report.types';
 
-const MONTHS = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const sum = (values: number[]) => round2(values.reduce((acc, v) => acc + v, 0));
 
-export const fortnightLabel = (f: Fortnight) =>
-  `${f.half === 1 ? '1ra' : '2da'} quincena de ${MONTHS[f.month - 1]} ${f.year}`;
 
 const changeRatio = (current: number, previous: number) =>
   previous > 0 ? round2((current - previous) / previous) : null;
@@ -31,8 +26,8 @@ export function largeExpenseThreshold(income: number, totalExpenses: number) {
 }
 
 export interface BuildReportInput {
-  fortnight: Fortnight;
-  previous: Fortnight;
+  period: Period;
+  previous: Period;
   today: string;
   expenses: ExpenseItem[];
   previousExpenses: ExpenseItem[];
@@ -40,9 +35,9 @@ export interface BuildReportInput {
   previousIncomes: IncomeItem[];
 }
 
-/** Construye el reporte de una quincena. Función pura: fácil de testear. */
-export function buildFortnightReport(input: BuildReportInput): FortnightReport {
-  const { fortnight: f, previous: p, today, expenses, previousExpenses } = input;
+/** Construye el reporte de un periodo. Función pura: fácil de testear. */
+export function buildPeriodReport(input: BuildReportInput): PeriodReport {
+  const { period, previous: p, today, expenses, previousExpenses } = input;
 
   const income = sum(input.incomes.map((i) => i.amount));
   const totalExpenses = sum(expenses.map((e) => e.amount));
@@ -87,15 +82,15 @@ export function buildFortnightReport(input: BuildReportInput): FortnightReport {
   // --- Serie diaria ---
   const perDay = new Map<string, number>();
   for (const e of expenses) perDay.set(e.date, (perDay.get(e.date) ?? 0) + e.amount);
-  const daily = eachDay(f.start, f.end).map((date) => ({ date, total: round2(perDay.get(date) ?? 0) }));
+  const daily = eachDay(period.start, period.end).map((date) => ({ date, total: round2(perDay.get(date) ?? 0) }));
 
   // --- Progreso del periodo ---
-  const isCurrent = today >= f.start && today <= f.end;
+  const isCurrent = today >= period.start && today <= period.end;
   const elapsedDays =
-    today > f.end ? f.totalDays : today < f.start ? 0 : eachDay(f.start, today).length;
-  const remainingDays = f.totalDays - elapsedDays;
+    today > period.end ? period.totalDays : today < period.start ? 0 : eachDay(period.start, today).length;
+  const remainingDays = period.totalDays - elapsedDays;
 
-  let projection: FortnightReport['projection'] = null;
+  let projection: PeriodReport['projection'] = null;
   if (isCurrent && elapsedDays > 0) {
     // Los gastos grandes y puntuales (alquiler, matrícula...) no se repiten cada día:
     // se suman una vez y solo el gasto "variable" se proyecta a los días restantes.
@@ -115,13 +110,9 @@ export function buildFortnightReport(input: BuildReportInput): FortnightReport {
   const threshold = smallExpenseThreshold(income, expenses);
   const small = expenses.filter((e) => e.amount <= threshold);
 
-  const report: FortnightReport = {
+  const report: PeriodReport = {
     period: {
-      start: f.start,
-      end: f.end,
-      half: f.half,
-      label: fortnightLabel(f),
-      totalDays: f.totalDays,
+      ...period,
       elapsedDays,
       remainingDays,
       isCurrent,

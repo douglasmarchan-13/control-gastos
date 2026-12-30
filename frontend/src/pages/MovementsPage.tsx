@@ -8,6 +8,7 @@ import { useTransactionSheet } from '../context/TransactionSheetContext';
 import { useCategories, useExpenses, useIncomes } from '../hooks/queries';
 import { useMoney } from '../hooks/useMoney';
 import { dayLabel } from '../lib/dates';
+import { PERIOD_TEXT } from '../lib/periods';
 
 type Tab = 'expense' | 'income';
 
@@ -97,7 +98,7 @@ export function MovementsPage() {
       {query.isLoading && <Loader />}
       {query.error && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
       {query.data && list.length === 0 && (
-        <EmptyState icon={tab === 'expense' ? '🧾' : '💰'} title={tab === 'expense' ? 'Sin gastos en esta quincena' : 'Sin ingresos en esta quincena'}>
+        <EmptyState icon={tab === 'expense' ? '🧾' : '💰'} title={`Sin ${tab === 'expense' ? 'gastos' : 'ingresos'} ${PERIOD_TEXT[period.type].inThis}`}>
           <button className="btn btn--primary" onClick={() => openSheet({ type: tab })}>
             Agregar {tab === 'expense' ? 'gasto' : 'ingreso'}
           </button>

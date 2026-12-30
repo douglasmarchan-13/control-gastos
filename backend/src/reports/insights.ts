@@ -1,6 +1,7 @@
 import { CategoryKind } from '../categories/category.entity';
 import { weekday } from '../common/utils/fortnight.util';
-import { ExpenseItem, FortnightReport, Insight, InsightLevel } from './report.types';
+import { PeriodType } from '../common/utils/period.util';
+import { ExpenseItem, PeriodReport, Insight, InsightLevel } from './report.types';
 
 const WEEKDAYS = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
 const LEVEL_ORDER: Record<InsightLevel, number> = { danger: 0, warning: 1, info: 2, success: 3 };
@@ -9,6 +10,37 @@ const pct = (ratio: number) => `${Math.round(ratio * 100)}%`;
 const money = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Cómo se nombra el periodo dentro de los mensajes. */
+const WORDS = {
+  [PeriodType.Fortnight]: {
+    this: 'esta quincena',
+    the: 'la quincena',
+    ofThe: 'de la quincena',
+    last: 'la quincena pasada',
+    toPrevious: 'a la quincena anterior',
+    per: 'por quincena',
+    each: 'cada quincena',
+  },
+  [PeriodType.Month]: {
+    this: 'este mes',
+    the: 'el mes',
+    ofThe: 'del mes',
+    last: 'el mes pasado',
+    toPrevious: 'al mes anterior',
+    per: 'por mes',
+    each: 'cada mes',
+  },
+  [PeriodType.Range]: {
+    this: 'este periodo',
+    the: 'el periodo',
+    ofThe: 'del periodo',
+    last: 'el periodo anterior',
+    toPrevious: 'al periodo anterior',
+    per: 'en un periodo igual',
+    each: 'cada periodo',
+  },
+};
+
 /** Regla 50/30/20: necesidades ≤ 50%, deseos ≤ 30%, ahorro ≥ 20% del ingreso. */
 export const RULE = { essential: 0.5, discretionary: 0.3, savings: 0.2 };
 
@@ -16,10 +48,11 @@ export const RULE = { essential: 0.5, discretionary: 0.3, savings: 0.2 };
  * Genera recomendaciones a partir del reporte. Cada regla es independiente y
  * solo se dispara cuando hay datos suficientes para que el consejo sea útil.
  */
-export function generateInsights(report: FortnightReport, expenses: ExpenseItem[]): Insight[] {
+export function generateInsights(report: PeriodReport, expenses: ExpenseItem[]): Insight[] {
   const insights: Insight[] = [];
   const { totals, byCategory, projection, previous, smallExpenses } = report;
   const { income } = totals;
+  const words = WORDS[report.period.type];
 
   if (totals.count === 0 && income === 0) {
     return [
@@ -27,7 +60,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
         id: 'empty',
         level: 'info',
         title: 'Empieza a registrar',
-        message: 'Agrega tus ingresos y tus gastos del día a día para ver tu análisis de la quincena.',
+        message: `Agrega tus ingresos y tus gastos del día a día para ver tu análisis ${words.ofThe}.`,
       },
     ];
   }
@@ -39,7 +72,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
       level: 'info',
       title: 'Registra tus ingresos',
       message:
-        'No tienes ingresos en esta quincena. Agrégalos para calcular tu tasa de ahorro y saber si vas dentro de tu presupuesto.',
+        `No tienes ingresos en ${words.this}. Agrégalos para calcular tu tasa de ahorro y saber si vas dentro de tu presupuesto.`,
     });
   }
 
@@ -61,7 +94,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
       level: 'warning',
       title: 'A este ritmo no te alcanza',
       message:
-        `Gastas en promedio ${money(projection.dailyAverage)} por día; terminarías la quincena con un déficit de ${money(-projection.projectedBalance)}.` +
+        `Gastas en promedio ${money(projection.dailyAverage)} por día; terminarías ${words.the} con un déficit de ${money(-projection.projectedBalance)}.` +
         (projection.dailyBudget !== null
           ? ` Intenta no pasar de ${money(projection.dailyBudget)} diarios los ${report.period.remainingDays} días restantes.`
           : ''),
@@ -75,7 +108,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
         id: 'low-savings',
         level: 'warning',
         title: 'Ahorro bajo',
-        message: `Estás ahorrando el ${pct(totals.savingsRate)} de tus ingresos. La meta recomendada es al menos ${pct(RULE.savings)}: serían ${money(income * RULE.savings)} esta quincena.`,
+        message: `Estás ahorrando el ${pct(totals.savingsRate)} de tus ingresos. La meta recomendada es al menos ${pct(RULE.savings)}: serían ${money(income * RULE.savings)} ${words.this}.`,
         potentialSavings: round2(income * RULE.savings - totals.balance),
       });
     } else if (totals.savingsRate >= RULE.savings && !report.period.isCurrent) {
@@ -120,12 +153,12 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
       id: `concentration-${topDiscretionary.categoryId}`,
       level: 'warning',
       title: `${topDiscretionary.icon} ${topDiscretionary.name}: tu mayor gasto no esencial`,
-      message: `Representa el ${pct(topDiscretionary.share)} de lo que gastaste (${money(topDiscretionary.total)} en ${topDiscretionary.count} compras). Reducirlo un 20% te ahorraría ${money(saving)} por quincena.`,
+      message: `Representa el ${pct(topDiscretionary.share)} de lo que gastaste (${money(topDiscretionary.total)} en ${topDiscretionary.count} compras). Reducirlo un 20% te ahorraría ${money(saving)} ${words.per}.`,
       potentialSavings: saving,
     });
   }
 
-  // 7. Categorías que crecieron vs. quincena anterior
+  // 7. Categorías que crecieron vs. periodo anterior
   const minRelevant = Math.max(1, totals.expenses * 0.05);
   byCategory
     .filter((c) => c.change !== null && c.change >= 0.25 && c.total - c.previousTotal >= minRelevant)
@@ -137,7 +170,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
         id: `growth-${c.categoryId}`,
         level: c.kind === CategoryKind.Discretionary ? 'warning' : 'info',
         title: `Subió ${c.icon} ${c.name}`,
-        message: `Gastaste ${pct(c.change!)} más que la quincena pasada (+${money(diff)}).`,
+        message: `Gastaste ${pct(c.change!)} más que ${words.last} (+${money(diff)}).`,
         potentialSavings: c.kind === CategoryKind.Discretionary ? diff : undefined,
       });
     });
@@ -177,17 +210,17 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
       id: 'big-expense',
       level: 'info',
       title: 'Un gasto pesó mucho',
-      message: `"${biggest.description}" (${money(biggest.amount)}) representa el ${pct(biggest.amount / totals.expenses)} de tus gastos. Si es recurrente, considera ahorrar para él en cada quincena.`,
+      message: `"${biggest.description}" (${money(biggest.amount)}) representa el ${pct(biggest.amount / totals.expenses)} de tus gastos. Si es recurrente, considera ahorrar para él en ${words.each}.`,
     });
   }
 
-  // 11. Mejora vs. quincena anterior
+  // 11. Mejora vs. periodo anterior
   if (report.expenseChange !== null && report.expenseChange <= -0.1 && !report.period.isCurrent) {
     insights.push({
       id: 'improvement',
       level: 'success',
       title: 'Gastaste menos que antes',
-      message: `Redujiste tus gastos un ${pct(-report.expenseChange)} respecto a la quincena anterior (${money(previous.expenses)} → ${money(totals.expenses)}).`,
+      message: `Redujiste tus gastos un ${pct(-report.expenseChange)} respecto ${words.toPrevious} (${money(previous.expenses)} → ${money(totals.expenses)}).`,
     });
   }
 
@@ -196,7 +229,7 @@ export function generateInsights(report: FortnightReport, expenses: ExpenseItem[
       id: 'on-track',
       level: 'success',
       title: 'Vas por buen camino',
-      message: 'No detectamos alertas en esta quincena. ¡Sigue registrando tus gastos!',
+      message: `No detectamos alertas en ${words.this}. ¡Sigue registrando tus gastos!`,
     });
   }
 

@@ -186,6 +186,67 @@ Característica: Reporte y análisis de la quincena
       | 24       | 200    |
       | 25       | 400    |
 
+  @smoke
+  Escenario: Reporte de un mes completo, comparado con el mes anterior
+    Dado que registré los gastos:
+      | monto | categoria | fecha      | descripcion |
+      | 100   | Comida    | 2026-07-01 | Inicio      |
+      | 50    | Comida    | 2026-07-31 | Fin         |
+      | 300   | Comida    | 2026-06-15 | Junio       |
+    Cuando consulto el reporte del mes del "2026-07-20" con hoy "2026-08-10"
+    Entonces el API responde 200
+    Y la respuesta contiene:
+      | campo             | valor      |
+      | period.type       | month      |
+      | period.start      | 2026-07-01 |
+      | period.end        | 2026-07-31 |
+      | period.label      | julio 2026 |
+      | totals.expenses   | 150        |
+      | previous.start    | 2026-06-01 |
+      | previous.expenses | 300        |
+      | expenseChange     | -0.5       |
+
+  Escenario: Reporte de un rango, comparado con los mismos días anteriores
+    Dado que registré los gastos:
+      | monto | categoria | fecha      | descripcion |
+      | 40    | Comida    | 2026-07-10 | Desde       |
+      | 60    | Comida    | 2026-07-19 | Hasta       |
+      | 999   | Comida    | 2026-07-20 | Fuera       |
+      | 50    | Comida    | 2026-06-30 | Anterior    |
+    Cuando consulto el reporte desde el "2026-07-10" hasta el "2026-07-19" con hoy "2026-08-10"
+    Entonces el API responde 200
+    Y la respuesta contiene:
+      | campo             | valor                |
+      | period.label      | 10 jul – 19 jul 2026 |
+      | period.totalDays  | 10                   |
+      | totals.expenses   | 100                  |
+      | previous.start    | 2026-06-30           |
+      | previous.end      | 2026-07-09           |
+      | previous.expenses | 50                   |
+
+  Esquema del escenario: Un periodo inválido responde 400 (<caso>)
+    Cuando consulto "/reports/period?<parametros>"
+    Entonces el API responde 400
+
+    Ejemplos:
+      | caso               | parametros                                |
+      | sin fecha hasta    | type=range&from=2026-07-01                |
+      | fechas al revés    | type=range&from=2026-07-20&to=2026-07-01  |
+      | más de 366 días    | type=range&from=2025-01-01&to=2026-07-01  |
+      | tipo desconocido   | type=year                                 |
+
+  Escenario: Historial por meses
+    Dado que registré un gasto de 100 en "Comida" el "2026-06-10" con la descripción "Junio"
+    Cuando consulto "/reports/history?type=month&date=2026-07-20&count=6"
+    Entonces el API responde 200
+    Y la lista tiene 6 elementos
+    Y la respuesta contiene:
+      | campo      | valor         |
+      | 0.label    | febrero 2026  |
+      | 4.start    | 2026-06-01    |
+      | 4.expenses | 100           |
+      | 5.end      | 2026-07-31    |
+
   Escenario: Una fecha inválida en el reporte responde 400
     Cuando consulto "/reports/fortnight?date=20-07-2026"
     Entonces el API responde 400

@@ -1,11 +1,19 @@
 import { useState } from 'react';
 import { ChartCard } from './ChartCard';
 import { useMoney } from '../../hooks/useMoney';
-import { shortDate } from '../../lib/dates';
-import type { FortnightHistoryItem } from '../../types';
+import { shortDate, shortMonth } from '../../lib/dates';
+import { PERIOD_TEXT } from '../../lib/periods';
+import type { PeriodHistoryItem, PeriodType } from '../../types';
 
-/** Ingresos vs. gastos de las últimas quincenas (barras agrupadas, un solo eje). */
-export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
+interface Props {
+  items: PeriodHistoryItem[];
+  type: PeriodType;
+}
+
+/** Ingresos vs. gastos de los últimos periodos (barras agrupadas, un solo eje). */
+export function HistoryChart({ items, type }: Props) {
+  const text = PERIOD_TEXT[type];
+  const axisLabel = type === 'month' ? shortMonth : shortDate;
   const money = useMoney();
   const [selected, setSelected] = useState<string | null>(null);
   const max = Math.max(...items.flatMap((i) => [i.income, i.expenses]), 1);
@@ -15,7 +23,7 @@ export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
     <table className="table">
       <thead>
         <tr>
-          <th>Quincena</th>
+          <th>{text.column}</th>
           <th className="num">Ingresos</th>
           <th className="num">Gastos</th>
           <th className="num">Balance</th>
@@ -24,7 +32,7 @@ export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
       <tbody>
         {items.map((i) => (
           <tr key={i.start}>
-            <td>{shortDate(i.start)}</td>
+            <td>{axisLabel(i.start)}</td>
             <td className="num">{money(i.income)}</td>
             <td className="num">{money(i.expenses)}</td>
             <td className="num">{money(i.balance)}</td>
@@ -35,7 +43,7 @@ export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
   );
 
   return (
-    <ChartCard title="Tendencia" subtitle="Últimas 6 quincenas" table={table}>
+    <ChartCard title="Tendencia" subtitle={text.trend} table={table}>
       <ul className="legend legend--inline">
         <li>
           <span className="legend__swatch" style={{ background: 'var(--series-1)' }} aria-hidden /> Ingresos
@@ -52,7 +60,7 @@ export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
           </>
         )}
       </div>
-      <div className="gbars" role="img" aria-label="Ingresos y gastos por quincena">
+      <div className="gbars" role="img" aria-label={`Ingresos y gastos por ${text.option.toLowerCase()}`}>
         {items.map((i) => (
           <button
             key={i.start}
@@ -68,7 +76,7 @@ export function HistoryChart({ items }: { items: FortnightHistoryItem[] }) {
       </div>
       <div className="gbars__axis" aria-hidden>
         {items.map((i) => (
-          <span key={i.start}>{shortDate(i.start)}</span>
+          <span key={i.start}>{axisLabel(i.start)}</span>
         ))}
       </div>
     </ChartCard>

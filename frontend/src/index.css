@@ -427,6 +427,15 @@ a {
 }
 
 /* ===================== Period switcher ===================== */
+.period-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.period .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
 .period {
   display: flex;
   align-items: center;
@@ -449,6 +458,23 @@ a {
 .period__label small {
   color: var(--text-2);
   font-size: 0.72rem;
+}
+
+.period--range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px;
+}
+.period--range .input {
+  flex: none;
+  padding-inline: 10px;
+}
+.period__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
 }
 
 /* ===================== Segmented & chips ===================== */
@@ -986,6 +1012,54 @@ textarea.input {
   vertical-align: middle;
 }
 
+/* ===================== Plan de gastos ===================== */
+a.segmented__item {
+  display: grid;
+  place-items: center;
+}
+.budget-row {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.budget-track {
+  display: block;
+  overflow: hidden;
+}
+.budget-bar--ok {
+  background: var(--success);
+}
+.budget-bar--near {
+  background: var(--warning);
+}
+.budget-bar--over {
+  background: var(--danger);
+}
+.budget-bar--no-income {
+  display: none;
+}
+.budget-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.budget-status--ok {
+  color: var(--success);
+}
+.budget-status--near {
+  color: var(--warning);
+}
+.budget-status--over {
+  color: var(--danger);
+}
+
 /* ===================== Charts ===================== */
 .hbars {
   list-style: none;
@@ -1104,7 +1178,10 @@ textarea.input {
 .vbars__axis span,
 .gbars__axis span {
   flex: 1;
-  text-align: center;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
 }
 .gbars {
   gap: 6px;

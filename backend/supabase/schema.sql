@@ -85,6 +85,22 @@ CREATE INDEX "IDX_expenses_user_date" ON "expenses" ("user_id", "date");
 CREATE INDEX "IDX_expenses_company_date" ON "expenses" ("company_id", "date");
 CREATE INDEX "IDX_expenses_category" ON "expenses" ("category_id");
 
+-- Plan de gastos: límite por categoría (% del ingreso o monto fijo por quincena)
+CREATE TYPE "budget_limit_type" AS ENUM ('percent', 'amount');
+CREATE TABLE "budgets" (
+  "category_id" uuid NOT NULL,
+  "company_id" uuid NOT NULL,
+  "type" "budget_limit_type" NOT NULL,
+  "value" numeric(12,2) NOT NULL,
+  "created_at" timestamptz NOT NULL DEFAULT now(),
+  "updated_at" timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT "PK_budgets" PRIMARY KEY ("category_id"),
+  CONSTRAINT "CHK_budgets_value" CHECK ("value" > 0 AND ("type" = 'amount' OR "value" <= 100)),
+  CONSTRAINT "FK_budgets_category" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE CASCADE,
+  CONSTRAINT "FK_budgets_company" FOREIGN KEY ("company_id") REFERENCES "companies"("id") ON DELETE RESTRICT
+);
+CREATE INDEX "IDX_budgets_company" ON "budgets" ("company_id");
+
 -- Control de migraciones de TypeORM
 CREATE TABLE "migrations" (
   "id" SERIAL NOT NULL PRIMARY KEY,
@@ -93,7 +109,9 @@ CREATE TABLE "migrations" (
 );
 INSERT INTO "migrations" ("timestamp", "name") VALUES
   (1766620800000, 'InitialSchema1766620800000'),
-  (1766793600000, 'MultiCompany1766793600000');
+  (1766793600000, 'MultiCompany1766793600000'),
+  (1798588800000, 'SavingsCategory1798588800000'),
+  (1798632000000, 'Budgets1798632000000');
 
 -- Empresa de Pruebas con sus categorías por defecto
 WITH company AS (
@@ -109,6 +127,7 @@ FROM company, (VALUES
   ('Salud', '💊', '#ef4444', 'essential'),
   ('Educación', '📚', '#8b5cf6', 'essential'),
   ('Deudas', '💳', '#64748b', 'essential'),
+  ('Ahorro', '🐷', '#10b981', 'essential'),
   ('Restaurantes', '🍔', '#f97316', 'discretionary'),
   ('Ocio', '🎮', '#ec4899', 'discretionary'),
   ('Compras', '🛍️', '#d946ef', 'discretionary'),
@@ -124,6 +143,7 @@ ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "categories" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "incomes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "expenses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "budgets" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "migrations" ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;

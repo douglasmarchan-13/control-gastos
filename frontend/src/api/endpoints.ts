@@ -1,5 +1,7 @@
 import { http } from './client';
 import type {
+  BudgetInput,
+  BudgetPlan,
   Category,
   CategoryInput,
   Company,
@@ -8,10 +10,11 @@ import type {
   CompanyUserInput,
   Expense,
   ExpenseInput,
-  FortnightHistoryItem,
-  FortnightReport,
   Income,
   IncomeInput,
+  PeriodHistoryItem,
+  PeriodReport,
+  PeriodType,
   Session,
   User,
 } from '../types';
@@ -19,6 +22,12 @@ import type {
 export interface Range {
   from?: string;
   to?: string;
+}
+
+/** `date` para quincena o mes; `from` y `to` para un rango. */
+export interface PeriodQuery extends Range {
+  type: PeriodType;
+  date?: string;
 }
 
 export const authApi = {
@@ -58,9 +67,15 @@ export const incomesApi = {
   remove: (id: string) => http.delete(`/incomes/${id}`),
 };
 
+export const budgetsApi = {
+  plan: (query: PeriodQuery) => http.get<BudgetPlan>('/budgets', { ...query }),
+  save: (categoryId: string, data: BudgetInput) => http.put<BudgetInput>(`/budgets/${categoryId}`, data),
+  remove: (categoryId: string) => http.delete(`/budgets/${categoryId}`),
+};
+
 export const reportsApi = {
-  fortnight: (date: string, today: string) =>
-    http.get<FortnightReport>('/reports/fortnight', { date, today }),
-  history: (date: string, count = 6) =>
-    http.get<FortnightHistoryItem[]>('/reports/history', { date, count }),
+  period: (query: PeriodQuery, today: string) =>
+    http.get<PeriodReport>('/reports/period', { ...query, today }),
+  history: (query: PeriodQuery, count = 6) =>
+    http.get<PeriodHistoryItem[]>('/reports/history', { ...query, count }),
 };

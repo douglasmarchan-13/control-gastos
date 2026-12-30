@@ -2,7 +2,7 @@
 @api @empresas
 Característica: El super administrador gestiona empresas y usuarios
   Regla (README, "Empresas y roles"): solo el super administrador crea empresas y usuarios. Cada empresa
-  nace con 13 categorías. Suspender una empresa o desactivar a un usuario tiene efecto inmediato.
+  nace con 14 categorías. Suspender una empresa o desactivar a un usuario tiene efecto inmediato.
 
   Antecedentes:
     Dado que tengo una cuenta nueva

@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { categoriesApi, expensesApi, incomesApi, reportsApi, type Range } from '../api/endpoints';
+import { budgetsApi, categoriesApi, expensesApi, incomesApi, reportsApi, type PeriodQuery, type Range } from '../api/endpoints';
 import { todayIso } from '../lib/dates';
-import type { CategoryInput, ExpenseInput, IncomeInput } from '../types';
+import type { BudgetInput, CategoryInput, ExpenseInput, IncomeInput } from '../types';
 
 export const keys = {
   categories: ['categories'] as const,
   expenses: (range: Range) => ['expenses', range] as const,
   incomes: (range: Range) => ['incomes', range] as const,
-  report: (date: string) => ['report', date] as const,
-  history: (date: string) => ['history', date] as const,
+  report: (query: PeriodQuery) => ['report', query] as const,
+  history: (query: PeriodQuery) => ['history', query] as const,
+  budgets: (query: PeriodQuery) => ['budgets', query] as const,
 };
 
 export const useCategories = () =>
@@ -21,18 +22,37 @@ export const useExpenses = (range: Range) =>
 export const useIncomes = (range: Range, enabled = true) =>
   useQuery({ queryKey: keys.incomes(range), queryFn: () => incomesApi.list(range), enabled });
 
-export const useFortnightReport = (date: string) =>
-  useQuery({ queryKey: keys.report(date), queryFn: () => reportsApi.fortnight(date, todayIso()) });
+export const usePeriodReport = (query: PeriodQuery) =>
+  useQuery({ queryKey: keys.report(query), queryFn: () => reportsApi.period(query, todayIso()) });
 
-export const useHistory = (date: string) =>
-  useQuery({ queryKey: keys.history(date), queryFn: () => reportsApi.history(date, 6) });
+export const useHistory = (query: PeriodQuery) =>
+  useQuery({ queryKey: keys.history(query), queryFn: () => reportsApi.history(query, 6) });
+
+export const useBudgetPlan = (query: PeriodQuery) =>
+  useQuery({ queryKey: keys.budgets(query), queryFn: () => budgetsApi.plan(query) });
+
+export function useSaveBudget() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ categoryId, data }: { categoryId: string; data: BudgetInput }) => budgetsApi.save(categoryId, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['budgets'] }),
+  });
+}
+
+export function useDeleteBudget() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: budgetsApi.remove,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['budgets'] }),
+  });
+}
 
 /** Tras cualquier cambio de movimientos se refrescan listas y reportes. */
 function useInvalidateMovements() {
   const qc = useQueryClient();
   return () =>
     Promise.all(
-      ['expenses', 'incomes', 'report', 'history'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+      ['expenses', 'incomes', 'report', 'history', 'budgets'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
     );
 }
 
@@ -81,6 +101,9 @@ export function useDeleteCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: categoriesApi.remove,
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.categories }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['budgets'] });
+      return qc.invalidateQueries({ queryKey: keys.categories });
+    },
   });
 }

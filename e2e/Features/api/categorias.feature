@@ -1,7 +1,7 @@
 # language: es
 @api @categorias
 Característica: Categorías
-  Regla (backend/src/categories): cada empresa nace con 13 categorías (esenciales y no esenciales) y
+  Regla (backend/src/categories): cada empresa nace con 14 categorías (esenciales y no esenciales) y
   la lista sale ordenada por nombre. El nombre no se repite en una misma empresa aunque cambien las
   mayúsculas. Una categoría con gastos registrados no se puede eliminar.
 
@@ -9,16 +9,17 @@ Característica: Categorías
     Dado que uso el API con una cuenta nueva
 
   @smoke
-  Escenario: Una cuenta nueva trae las 13 categorías por defecto, ordenadas por nombre
+  Escenario: Una cuenta nueva trae las 14 categorías por defecto, ordenadas por nombre
     Cuando consulto "/categories"
     Entonces el API responde 200
-    Y la lista tiene 13 elementos
+    Y la lista tiene 14 elementos
     Y la lista está ordenada por "name"
     Y la lista incluye las categorías:
       | nombre        | tipo          |
       | Comida        | essential     |
       | Vivienda      | essential     |
       | Deudas        | essential     |
+      | Ahorro        | essential     |
       | Restaurantes  | discretionary |
       | Café y snacks | discretionary |
       | Otros         | discretionary |

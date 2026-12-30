@@ -5,6 +5,7 @@ import { AppLayout } from './components/AppLayout';
 import { useAuth } from './context/AuthContext';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { AuthPage } from './pages/AuthPage';
+import { BudgetPage } from './pages/BudgetPage';
 import { CompaniesPage } from './pages/CompaniesPage';
 import { CompanyPage } from './pages/CompanyPage';
 import { HomePage } from './pages/HomePage';
@@ -24,6 +25,7 @@ export function App() {
         <Route index element={<ManagerOnly><HomePage /></ManagerOnly>} />
         <Route path="movimientos" element={<MovementsPage />} />
         <Route path="analisis" element={<ManagerOnly><AnalysisPage /></ManagerOnly>} />
+        <Route path="analisis/plan" element={<ManagerOnly><BudgetPage /></ManagerOnly>} />
         <Route path="ajustes" element={<SettingsPage />} />
       </Route>
       <Route path="admin" element={<AdminLayout />}>

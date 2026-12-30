@@ -15,7 +15,7 @@ Característica: Ajustes: moneda y categorías
     Dado que abro la pantalla "Ajustes"
     Entonces Ajustes muestra mi nombre y mi correo
     Y la moneda elegida es "USD"
-    Y Ajustes lista 13 categorías
+    Y Ajustes lista 14 categorías
 
   @smoke
   Escenario: Cambiar la moneda cambia cómo se muestran los montos

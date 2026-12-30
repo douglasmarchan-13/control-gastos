@@ -1,6 +1,6 @@
 import { CategoryKind } from '../categories/category.entity';
-import { getFortnight, getPreviousFortnight } from '../common/utils/fortnight.util';
-import { buildFortnightReport } from './fortnight-report';
+import { fortnightPeriod, monthPeriod, previousPeriod } from '../common/utils/period.util';
+import { buildPeriodReport } from './period-report';
 import { ExpenseItem } from './report.types';
 
 const food = { id: 'food', name: 'Comida', icon: '🛒', color: '#0f0', kind: CategoryKind.Essential };
@@ -16,12 +16,12 @@ const exp = (amount: number, date: string, category = food, description = 'x'): 
   category,
 });
 
-const fortnight = getFortnight('2026-12-20');
-const previous = getPreviousFortnight(fortnight);
+const period = fortnightPeriod('2026-12-20');
+const previous = previousPeriod(period);
 
-const build = (overrides: Partial<Parameters<typeof buildFortnightReport>[0]> = {}) =>
-  buildFortnightReport({
-    fortnight,
+const build = (overrides: Partial<Parameters<typeof buildPeriodReport>[0]> = {}) =>
+  buildPeriodReport({
+    period,
     previous,
     today: '2027-01-05', // quincena ya cerrada
     expenses: [],
@@ -31,7 +31,7 @@ const build = (overrides: Partial<Parameters<typeof buildFortnightReport>[0]> = 
     ...overrides,
   });
 
-describe('buildFortnightReport', () => {
+describe('buildPeriodReport', () => {
   it('calcula totales, balance y tasa de ahorro', () => {
     const r = build({
       incomes: [{ amount: 1000, date: '2026-12-16' }],
@@ -101,6 +101,23 @@ describe('buildFortnightReport', () => {
     });
     expect(r.smallExpenses).toEqual({ threshold: 15, count: 6, total: 18 });
     expect(r.insights.map((i) => i.id)).toContain('small-expenses');
+  });
+
+  it('analiza un mes completo y sus textos hablan del mes', () => {
+    const month = monthPeriod('2026-12-20');
+    const r = build({
+      period: month,
+      previous: previousPeriod(month),
+      expenses: [exp(100, '2026-12-02'), exp(50, '2026-12-30')],
+      previousExpenses: [exp(300, '2026-11-10')],
+    });
+    expect(r.period).toMatchObject({ type: 'month', label: 'diciembre 2026', half: null });
+    expect(r.daily).toHaveLength(31);
+    expect(r.expenseChange).toBe(-0.5);
+    const messages = r.insights.map((i) => i.message).join(' ');
+    expect(messages).toContain('este mes');
+    expect(messages).toContain('respecto al mes anterior');
+    expect(messages).not.toContain('quincena');
   });
 
   it('sugiere empezar cuando no hay datos', () => {

@@ -112,11 +112,15 @@ export interface CategoryBreakdown {
   change: number | null;
 }
 
-export interface FortnightReport {
+/** Quincena, mes o rango libre (desde - hasta). */
+export type PeriodType = 'fortnight' | 'month' | 'range';
+
+export interface PeriodReport {
   period: {
     start: string;
     end: string;
-    half: 1 | 2;
+    type: PeriodType;
+    half: 1 | 2 | null;
     label: string;
     totalDays: number;
     elapsedDays: number;
@@ -153,11 +157,39 @@ export interface FortnightReport {
   insights: Insight[];
 }
 
-export interface FortnightHistoryItem {
+export interface PeriodHistoryItem {
   start: string;
   end: string;
   label: string;
   income: number;
   expenses: number;
   balance: number;
+}
+
+/** percent: % de los ingresos del periodo. amount: monto fijo por quincena. */
+export type LimitType = 'percent' | 'amount';
+
+export interface BudgetInput {
+  type: LimitType;
+  value: number;
+}
+
+export type BudgetStatus = 'ok' | 'near' | 'over' | 'no-income' | 'none';
+
+export interface BudgetPlanItem extends Pick<Category, 'name' | 'icon' | 'color' | 'kind'> {
+  categoryId: string;
+  budget: BudgetInput | null;
+  /** Límite en dinero para el periodo; null si no hay o faltan ingresos para calcularlo. */
+  limit: number | null;
+  spent: number;
+  remaining: number | null;
+  ratio: number | null;
+  status: BudgetStatus;
+}
+
+export interface BudgetPlan {
+  period: { start: string; end: string };
+  income: number;
+  totals: { limit: number; spent: number };
+  items: BudgetPlanItem[];
 }

@@ -9,9 +9,14 @@ export class AnalisisPage extends BasePage {
     return this.page.getByRole('heading', { level: 1, name: 'Análisis' });
   }
 
-  /** "2da quincena de julio 2026", bajo el título (la gráfica de historial repite estas etiquetas) */
+  /** "2da quincena de julio 2026", "julio 2026" o "1 ene – 31 jul 2026", bajo el título */
   get etiquetaPeriodo(): Locator {
-    return this.page.locator('header').getByText(/^(1ra|2da) quincena de \p{L}+ \d{4}$/u);
+    return this.page.locator('header.page-header p');
+  }
+
+  /** Barras de la gráfica de gasto por día, semana o mes, según el largo del periodo */
+  barrasDeGasto(titulo: string): Locator {
+    return this.page.locator('.card', { hasText: titulo }).locator('.vbars__col');
   }
 
   get gastaste(): Locator {

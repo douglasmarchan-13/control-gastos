@@ -36,6 +36,10 @@ export class ClienteApi {
     return this.enviar('POST', ruta, data);
   }
 
+  put(ruta: string, data?: unknown) {
+    return this.enviar('PUT', ruta, data);
+  }
+
   patch(ruta: string, data?: unknown) {
     return this.enviar('PATCH', ruta, data);
   }
@@ -45,7 +49,7 @@ export class ClienteApi {
   }
 
   /** Igual que get/post, pero falla si no responde 2xx: para preparar los datos de un escenario */
-  async preparar<T = any>(metodo: 'GET' | 'POST' | 'PATCH', ruta: string, data?: unknown, query?: Query): Promise<T> {
+  async preparar<T = any>(metodo: 'GET' | 'POST' | 'PUT' | 'PATCH', ruta: string, data?: unknown, query?: Query): Promise<T> {
     const r = await this.enviar(metodo, ruta, data, query);
     if (r.status < 200 || r.status >= 300) {
       throw new Error(`${metodo} ${ruta} respondió ${r.status} al preparar los datos: ${JSON.stringify(r.body)?.slice(0, 300)}`);

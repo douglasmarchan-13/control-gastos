@@ -23,7 +23,7 @@ export class CategoriasApi {
     return this.cliente.preparar<Categoria>('POST', '/categories', datos);
   }
 
-  /** Id de una categoría de la cuenta por su nombre (p. ej. una de las 13 por defecto) */
+  /** Id de una categoría de la cuenta por su nombre (p. ej. una de las 14 por defecto) */
   async idPorNombre(nombre: string): Promise<string> {
     const categoria = (await this.listar()).find((c) => c.name.toLowerCase() === nombre.toLowerCase());
     if (!categoria) throw new Error(`La cuenta no tiene la categoría "${nombre}"`);

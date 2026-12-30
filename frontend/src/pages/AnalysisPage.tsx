@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { AnalysisTabs } from '../components/AnalysisTabs';
 import { BudgetSplit } from '../components/charts/BudgetSplit';
 import { CategoryBars } from '../components/charts/CategoryBars';
 import { DailyChart } from '../components/charts/DailyChart';
@@ -7,16 +8,17 @@ import { InsightCard } from '../components/InsightCard';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { EmptyState, ErrorState, Loader } from '../components/States';
 import { usePeriod } from '../context/PeriodContext';
-import { useFortnightReport, useHistory } from '../hooks/queries';
+import { useHistory, usePeriodReport } from '../hooks/queries';
 import { useMoney } from '../hooks/useMoney';
 import { dayLabel } from '../lib/dates';
 import { formatPercent } from '../lib/format';
+import { PERIOD_TEXT } from '../lib/periods';
 
 export function AnalysisPage() {
   const period = usePeriod();
   const money = useMoney();
-  const report = useFortnightReport(period.date);
-  const history = useHistory(period.date);
+  const report = usePeriodReport(period.query);
+  const history = useHistory(period.query);
   const r = report.data;
 
   const potentialSavings = r?.insights.reduce((acc, i) => acc + (i.potentialSavings ?? 0), 0) ?? 0;
@@ -31,6 +33,7 @@ export function AnalysisPage() {
           {r && <p className="muted">{r.period.label}</p>}
         </div>
       </header>
+      <AnalysisTabs />
       <PeriodSwitcher />
 
       {report.isLoading && <Loader />}
@@ -95,7 +98,7 @@ export function AnalysisPage() {
           </section>
 
           {r.totals.count === 0 ? (
-            <EmptyState icon="📊" title="Sin gastos en esta quincena">
+            <EmptyState icon="📊" title={`Sin gastos ${PERIOD_TEXT[period.type].inThis}`}>
               <p className="muted">Cuando registres gastos verás aquí su análisis.</p>
             </EmptyState>
           ) : (
@@ -146,7 +149,7 @@ export function AnalysisPage() {
             </>
           )}
 
-          {history.data && <HistoryChart items={history.data} />}
+          {history.data && <HistoryChart items={history.data} type={period.type} />}
         </>
       )}
     </>
